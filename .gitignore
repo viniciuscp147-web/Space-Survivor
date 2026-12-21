@@ -1,0 +1,10 @@
+node_modules/
+desktop/dist/
+desktop/index.html
+desktop/icon.png
+android/app/build/
+android/build/
+android/.gradle/
+android/debug.keystore
+android/app/src/main/assets/mobile.html
+*.blockmap

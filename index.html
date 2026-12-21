@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SPACE SURVIVOR</title>
+<meta name="description" content="Space Survivor — sobrevivência espacial: desvie de asteroides, enfrente naves alienígenas, junte moedas e monte sua nave na loja.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#060A12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Space Survivor">
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:#060A12; color:#00FF88; font-family:system-ui,sans-serif; text-align:center; }
+  a { color:#00D4FF; }
+</style>
+<script>
+  // Escolhe a versão certa: toque/tela pequena -> mobile (setas na tela);
+  // computador com teclado -> desktop. Dá para forçar com ?mobile ou ?desktop.
+  (function () {
+    var q = window.location.search;
+    var mobile;
+    if (q.indexOf('mobile') !== -1) mobile = true;
+    else if (q.indexOf('desktop') !== -1) mobile = false;
+    else {
+      var toque = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      mobile = toque || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+    }
+    window.location.replace(mobile ? 'mobile.html' : 'desktop.html');
+  })();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+</head>
+<body>
+  <p>Abrindo o Space Survivor…<br>
+  Se não abrir sozinho: <a href="mobile.html">versão de celular/tablet</a> ·
+  <a href="desktop.html">versão de computador</a></p>
+</body>
+</html>
