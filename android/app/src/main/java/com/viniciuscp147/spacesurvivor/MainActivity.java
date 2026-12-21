@@ -13,7 +13,9 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
+import org.json.JSONObject;
 
 /**
  * Space Survivor no Android: o jogo (mobile.html, arquivo único com os sons
@@ -44,10 +46,12 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setSupportZoom(false);
-        // O botão "Continuar com o Google" abre a página hospedada da conta
-        // com window.open (o login do Google não funciona dentro do jogo em
-        // file:// nem em WebView embutida): a janela nova é interceptada
-        // abaixo e aberta no navegador do celular, sem sair do jogo.
+        // O botão "Continuar com o Google" usa a ponte SSAndroid abaixo:
+        // abre a página hospedada da conta no navegador do celular (o
+        // login do Google não funciona dentro do jogo em file:// nem em
+        // WebView embutida), a pessoa entra só com o Google, sem criar
+        // senha, e a página devolve a entrada pelo link
+        // spacesurvivor://auth, que cai aqui em tratarRetornoGoogle.
         settings.setSupportMultipleWindows(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
 
@@ -89,6 +93,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        webView.addJavascriptInterface(new PonteGoogle(), "SSAndroid");
         webView.setBackgroundColor(0xFF060A12);
         setContentView(webView);
 
@@ -97,6 +102,39 @@ public class MainActivity extends Activity {
         } else {
             webView.loadUrl("file:///android_asset/mobile.html");
         }
+        tratarRetornoGoogle(getIntent());
+    }
+
+    /** Ponte do jogo para o login com Google sem senha. */
+    public class PonteGoogle {
+        @JavascriptInterface
+        public void googleLogin(String state) {
+            String url = "https://viniciuscp147-web.github.io/Space-Survivor/conta.html"
+                    + "?app=android&state=" + Uri.encode(state == null ? "" : state);
+            runOnUiThread(() -> abrirNoNavegador(url));
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        tratarRetornoGoogle(intent);
+    }
+
+    // Volta da página da conta: spacesurvivor://auth?id_token=...&state=...
+    // Entrega a entrada ao jogo, que confere o código e entra com
+    // signInWithCredential. O token nunca é registrado em log.
+    private void tratarRetornoGoogle(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri data = intent.getData();
+        if (!"spacesurvivor".equals(data.getScheme()) || !"auth".equals(data.getHost())) return;
+        String idToken = data.getQueryParameter("id_token");
+        String state = data.getQueryParameter("state");
+        if (idToken == null || state == null) return;
+        String js = "window.ssGoogleToken && window.ssGoogleToken("
+                + JSONObject.quote(idToken) + "," + JSONObject.quote(state) + ")";
+        webView.post(() -> webView.evaluateJavascript(js, null));
     }
 
     private void abrirNoNavegador(String url) {
