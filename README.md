@@ -16,9 +16,9 @@ Quanto mais tempo você sobrevive, mais difícil fica.
 | Aparelho | Baixar | Como usar |
 | --- | --- | --- |
 | **Android** | [Baixe para Android](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor.apk) | Clique no link e o arquivo baixa. Se baixou no computador, passe o arquivo para o celular. No celular, toque no arquivo baixado para instalar. O Android pode bloquear a instalação por segurança, porque veio de fora da Play Store: se aparecer o aviso, permita instalar mesmo assim. Em celulares Samsung Galaxy (One UI 6 ou mais nova), o Bloqueador Automático pode impedir a instalação: vá em Configurações > Segurança e privacidade > Bloqueador Automático, desative temporariamente, instale o jogo e depois ative o bloqueador de novo. |
-| **Windows** | [Baixe para Windows](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor-Windows.exe) | Clique no link, o arquivo baixa no seu computador, e dê dois cliques nele para abrir. Não precisa instalar. Se aparecer a tela azul do SmartScreen, clique em "Mais informações" e depois em "Executar assim mesmo". |
-| **Linux** | [Baixe para Linux](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor-Linux.AppImage) | Clique no link, o arquivo baixa no seu computador, e dê dois cliques nele para abrir. Se não abrir, clique com o botão direito, Propriedades, e marque "Permitir executar como programa". |
-| **Mac** | [Baixe para Mac](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor-Mac.zip) | Clique no link, o arquivo baixa no seu computador, descompacte e dê dois cliques no aplicativo para abrir. Na primeira vez, clique com o botão direito e escolha "Abrir". |
+| **Windows** | [Baixe para Windows](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor-Windows-Setup.exe) | Clique no link, o instalador baixa no seu computador. Dê dois cliques nele e siga a instalação — o jogo fica instalado, com atalho na área de trabalho. Se aparecer a tela azul do SmartScreen, clique em "Mais informações" e depois em "Executar assim mesmo". |
+| **Linux** | [Baixe para Linux](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor-Linux.deb) | Clique no link, o pacote de instalação (.deb) baixa no seu computador. Dê dois cliques nele para instalar pela loja/gerenciador de pacotes. Vale para Ubuntu, Debian e derivados. |
+| **Mac** | [Baixe para Mac](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor-Mac.dmg) | Clique no link, o instalador (.dmg) baixa no seu computador. Abra o arquivo e arraste o aplicativo para a pasta Aplicativos. Na primeira vez, clique com o botão direito no aplicativo e escolha "Abrir". |
 | **iPhone e iPad** | [Baixe para iPhone/iPad](https://viniciuscp147-web.github.io/Space-Survivor/) | Clique no link, ele abre no Safari. Toque em Compartilhar e depois em "Adicionar à Tela de Início". Fica igual a um aplicativo, com ícone na tela, e abre com os controles de toque. |
 | **Googlebook e Chromebook** | [Baixe para Googlebook/Chromebook](https://viniciuscp147-web.github.io/Space-Survivor/) | Clique no link, ele abre no Chrome. Clique no ícone de instalar, na barra de endereço. Fica igual a um aplicativo, com ícone na tela, e joga pelo teclado. |
 | **Web** | [Baixe para Web](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor.html) | Para quem não quer instalar nada: clique no link para baixar só o arquivo HTML e abra ele no navegador. O jogo inteiro está dentro desse arquivo, com os sons. |
@@ -84,8 +84,8 @@ Space-Survivor/
   Googlebook e no Chromebook.
 - **Android:** aplicativo nativo mínimo (Java) com o jogo em tela cheia.
 - **Computador:** Electron, empacotando a versão de computador como
-  aplicativo de janela própria para Windows (EXE portátil), Linux
-  (AppImage) e Mac.
+  aplicativo de janela própria, com instalador em cada sistema:
+  Setup (NSIS) no Windows, pacote .deb no Linux e DMG no Mac.
 
 Os downloads são gerados automaticamente dentro do GitHub (GitHub Actions)
 e publicados na Release; o Mac é gerado num fluxo separado para não segurar

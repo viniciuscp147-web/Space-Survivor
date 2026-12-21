@@ -1,1 +1,50 @@
-{"author":"Vinícius Carvalho Paiva","build":{"appId":"com.viniciuscp147.spacesurvivor","files":["main.js","index.html","icon.png"],"linux":{"artifactName":"Space-Survivor-Linux.AppImage","category":"Game","target":"AppImage"},"mac":{"artifactName":"Space-Survivor-Mac.zip","category":"public.app-category.games","target":"zip"},"productName":"Space Survivor","win":{"artifactName":"Space-Survivor-Windows.exe","target":"portable"}},"description":"Space Survivor — sobrevivência espacial","devDependencies":{"electron":"33.2.1","electron-builder":"25.1.8"},"license":"UNLICENSED","main":"main.js","name":"space-survivor","private":true,"scripts":{"dist:linux":"electron-builder --linux AppImage","dist:mac":"electron-builder --mac zip","dist:win":"electron-builder --win portable","start":"electron ."},"version":"1.0.0"}
+{
+  "author": "Vinícius Carvalho Paiva",
+  "build": {
+    "appId": "com.viniciuscp147.spacesurvivor",
+    "files": [
+      "main.js",
+      "index.html",
+      "icon.png"
+    ],
+    "linux": {
+      "artifactName": "Space-Survivor-Linux.deb",
+      "category": "Game",
+      "target": "deb",
+      "maintainer": "Vinícius Carvalho Paiva <viniciuscp147@gmail.com>",
+      "synopsis": "Jogo de sobrevivência espacial"
+    },
+    "mac": {
+      "artifactName": "Space-Survivor-Mac.dmg",
+      "category": "public.app-category.games",
+      "target": "dmg"
+    },
+    "productName": "Space Survivor",
+    "win": {
+      "artifactName": "Space-Survivor-Windows-Setup.exe",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "description": "Space Survivor — sobrevivência espacial",
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "name": "space-survivor",
+  "private": true,
+  "scripts": {
+    "dist:linux": "electron-builder --linux deb",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:win": "electron-builder --win nsis",
+    "start": "electron ."
+  },
+  "version": "1.0.0"
+}
