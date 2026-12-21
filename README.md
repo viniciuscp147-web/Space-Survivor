@@ -57,11 +57,12 @@ Quanto mais tempo você sobrevive, mais difícil fica.
   alienígenas quando eles estão na tela, tiros e explosões, tudo embutido
   no próprio jogo. Nas configurações dá para ajustar o volume da música,
   dos efeitos, dos tiros e das explosões, ou silenciar tudo.
-- **Progresso salvo no aparelho** — moedas, recordes, naves e armas
-  compradas e configurações ficam salvos naquele aparelho, não dentro do
-  arquivo do jogo. Nas configurações tem **Exportar dados** e
-  **Importar dados** para levar o progresso para outro aparelho, e
-  **Limpar dados** para começar do zero.
+- **Conta e progresso na nuvem** — nas configurações dá para entrar com
+  Google ou e-mail e senha (criar conta, esqueci minha senha, sair e
+  excluir conta). Logado, moedas, recordes, naves e armas compradas e
+  configurações ficam guardados na sua conta e voltam em qualquer
+  aparelho com o mesmo login. Sem login, o progresso continua salvo só
+  naquele aparelho.
 
 ## Estrutura do repositório
 
