@@ -63,10 +63,10 @@ Quanto mais tempo você sobrevive, mais difícil fica.
   configurações ficam guardados na sua conta e voltam em qualquer
   aparelho com o mesmo login. Sem login, o progresso continua salvo só
   naquele aparelho. No aplicativo instalado (celular e computador), o
-  botão do Google abre a página da conta no navegador: lá você entra com
-  o Google, cria uma senha para a mesma conta e volta ao aplicativo para
-  entrar com e-mail e senha (o Google não aceita login dentro de
-  aplicativo instalado). No navegador, o Google entra direto.
+  botão do Google abre a página da conta no navegador: lá você entra só
+  com o Google, sem criar senha, e volta ao aplicativo já conectado (o
+  Google não aceita login dentro de aplicativo instalado). Senha é só
+  para quem entra por e-mail. No navegador, o Google entra direto.
 
 ## Estrutura do repositório
 
@@ -75,7 +75,7 @@ Space-Survivor/
 ├── index.html              # entrada do site/PWA: escolhe mobile ou desktop
 ├── desktop.html            # jogo de computador (teclado), arquivo único com sons
 ├── mobile.html             # jogo de celular/tablet (setas na tela), arquivo único
-├── conta.html              # página da conta: login Google + criar senha p/ o app instalado
+├── conta.html              # página da conta: entra só com o Google e volta ao app, sem senha
 ├── manifest.webmanifest    # instalação como aplicativo (PWA)
 ├── sw.js                   # service worker do PWA (abre sem internet)
 ├── icon.svg / icon-*.png   # ícone do jogo
