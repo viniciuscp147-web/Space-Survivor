@@ -2,10 +2,15 @@ package com.viniciuscp147.spacesurvivor;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Message;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -39,8 +44,51 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setSupportZoom(false);
+        // O botão "Continuar com o Google" abre a página hospedada da conta
+        // com window.open (o login do Google não funciona dentro do jogo em
+        // file:// nem em WebView embutida): a janela nova é interceptada
+        // abaixo e aberta no navegador do celular, sem sair do jogo.
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                // Qualquer página http/https (ex.: a página da conta) abre no
+                // navegador do celular; o jogo continua aberto aqui atrás.
+                // So a página principal: pedidos internos do Firebase (iframe
+                // de autenticação) não são interceptados.
+                if (request.isForMainFrame()) {
+                    String url = request.getUrl().toString();
+                    if (url.startsWith("https://") || url.startsWith("http://")) {
+                        abrirNoNavegador(url);
+                        return true;
+                    }
+                }
+                return false;
+            }
+        });
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog,
+                                          boolean isUserGesture, Message resultMsg) {
+                // window.open do jogo: captura o endereço numa WebView
+                // temporária e manda para o navegador do celular.
+                WebView temporária = new WebView(MainActivity.this);
+                temporária.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                        abrirNoNavegador(request.getUrl().toString());
+                        return true;
+                    }
+                });
+                WebView.WebViewTransport transporte =
+                        (WebView.WebViewTransport) resultMsg.obj;
+                transporte.setWebView(temporária);
+                resultMsg.sendToTarget();
+                return true;
+            }
+        });
         webView.setBackgroundColor(0xFF060A12);
         setContentView(webView);
 
@@ -48,6 +96,15 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl("file:///android_asset/mobile.html");
+        }
+    }
+
+    private void abrirNoNavegador(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            // Sem navegador disponível: fica no jogo, que mostra o endereço
+            // da página da conta para abrir manualmente.
         }
     }
 

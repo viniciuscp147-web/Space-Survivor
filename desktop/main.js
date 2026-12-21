@@ -1,6 +1,6 @@
 // Space Survivor no computador (Electron): abre o jogo (desktop.html,
 // copiado para index.html na geração) numa janela própria.
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 
 function criarJanela() {
@@ -18,6 +18,27 @@ function criarJanela() {
     }
   });
   Menu.setApplicationMenu(null);
+
+  // O jogo roda em file://, onde o Firebase recusa o login com Google.
+  // O botão "Continuar com o Google" abre a página hospedada da conta
+  // (conta.html no GitHub Pages) com window.open: ela tem que abrir no
+  // navegador do computador, nunca numa janela do Electron nem trocando
+  // a tela do jogo. Qualquer endereço http/https abre fora.
+  janela.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+  janela.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith('file://')) {
+      event.preventDefault();
+      if (url.startsWith('https://') || url.startsWith('http://')) {
+        shell.openExternal(url);
+      }
+    }
+  });
+
   janela.loadFile(path.join(__dirname, 'index.html'));
 }
 
