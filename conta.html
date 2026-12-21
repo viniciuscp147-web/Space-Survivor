@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Space Survivor — Sua Conta</title>
-<meta name="description" content="Entre com o Google e crie uma senha para a sua conta do Space Survivor, para entrar no aplicativo instalado com e-mail e senha.">
+<meta name="description" content="Entre só com o Google na sua conta do Space Survivor e volte direto ao aplicativo instalado, sem criar senha.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <meta name="theme-color" content="#060A12">
 <style>
@@ -77,17 +77,23 @@
 </main>
 <script>
 // Página da conta do Space Survivor (hospedada no GitHub Pages, origem
-// autorizada no Firebase). Nos aplicativos instalados (APK e computador) o
-// jogo roda em file:// e o Firebase recusa o login com Google ali
-// (auth/operation-not-supported-in-this-environment). Então o aplicativo
-// abre esta página no navegador do aparelho: aqui a pessoa entra com o
-// Google e cria uma senha para a MESMA conta; depois volta ao aplicativo e
-// entra com e-mail e senha. É a mesma conta do Electric Calculator.
+// autorizada no Firebase). Nos aplicativos instalados (APK e computador)
+// o jogo roda em file:// e o Firebase recusa o login com Google ali.
+// Então o aplicativo abre esta página no navegador do aparelho com um
+// código de conferência: aqui a pessoa entra SÓ com o Google, sem criar
+// senha nenhuma, e a página devolve a entrada direto para o aplicativo
+// (celular: link spacesurvivor://auth; computador: retorno local
+// 127.0.0.1), que entra com signInWithCredential. Senha só existe para
+// quem entra por e-mail e senha. É a mesma conta do Electric Calculator.
 var SS_FIREBASE_CONFIG = {apiKey:"AIzaSyAOL2I29Haiby3XcZIEbXRziAQEpILRUfc",authDomain:"eletric-calculator.firebaseapp.com",projectId:"eletric-calculator",storageBucket:"eletric-calculator.firebasestorage.app",messagingSenderId:"774906946730",appId:"1:774906946730:web:c3f34df0a4371740969cd3"};
 firebase.initializeApp(SS_FIREBASE_CONFIG);
 var auth = firebase.auth();
 var conteudo = document.getElementById('conteudo');
 var busy = false;
+var params = new URLSearchParams(location.search);
+var appAlvo = params.get('app') || '';
+var estado = params.get('state') || '';
+var porta = params.get('port') || '';
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -99,67 +105,63 @@ function provider() {
   p.setCustomParameters({ prompt: 'select_account' });
   return p;
 }
-function providersOf(u) { return (u.providerData || []).map(function (p) { return p.providerId; }); }
-
-function render(user) {
-  if (!user) {
-    conteudo.innerHTML =
-      '<p>Para entrar no <strong>aplicativo instalado</strong> (celular ou computador) ' +
-      'com a sua conta do Google, faça assim:</p>' +
-      '<ol><li>Toque em <strong>Continuar com o Google</strong> aqui nesta página e escolha a sua conta.</li>' +
-      '<li>Crie uma <strong>senha</strong> para essa mesma conta.</li>' +
-      '<li>Volte ao aplicativo e entre com o <strong>seu e-mail e essa senha</strong>.</li></ol>' +
-      '<button type="button" class="btn" id="btnGoogle"><span class="g" aria-hidden="true">G</span>Continuar com o Google</button>' +
-      '<p class="err" id="erro" role="alert"></p>' +
-      '<p class="small">É a mesma conta do Electric Calculator: a senha criada aqui vale nos dois aplicativos. ' +
-      'Se você já tem senha, não precisa desta página: entre direto no aplicativo com e-mail e senha.</p>';
-    document.getElementById('btnGoogle').onclick = entrarGoogle;
-    return;
-  }
-  var provs = providersOf(user);
-  var temSenha = provs.indexOf('password') !== -1;
-  var quem = '<div class="who"><div class="name">' + esc(user.displayName || (user.email || '').split('@')[0]) +
-    '</div><div class="mail">' + esc(user.email || '') + '</div></div>';
-  if (temSenha) {
-    conteudo.innerHTML = quem +
-      '<div class="ok"><strong>Pronto!</strong><p>Esta conta já tem senha. Volte ao aplicativo ' +
-      'Space Survivor e entre com o seu <strong>e-mail</strong> (' + esc(user.email || '') +
-      ') e a sua <strong>senha</strong>.</p></div>' +
-      '<p class="small">Esqueceu a senha? No aplicativo, toque em “Esqueci minha senha”.</p>' +
-      '<div class="center"><button type="button" class="link" id="btnSair">Sair e usar outra conta do Google</button></div>';
-  } else {
-    conteudo.innerHTML = quem +
-      '<p>Você entrou com o Google. Agora crie uma <strong>senha</strong> para esta mesma conta: ' +
-      'é com ela (e o seu e-mail) que você vai entrar no aplicativo instalado.</p>' +
-      '<label for="pw1">Crie uma senha (mínimo 6 caracteres)</label>' +
-      '<input id="pw1" type="password" autocomplete="new-password">' +
-      '<label for="pw2">Repita a senha</label>' +
-      '<input id="pw2" type="password" autocomplete="new-password">' +
-      '<p class="err" id="erro" role="alert"></p>' +
-      '<button type="button" class="btn btn-primary" id="btnSenha">Criar senha da conta</button>' +
-      '<div class="center"><button type="button" class="link" id="btnSair">Sair e usar outra conta do Google</button></div>';
-    document.getElementById('btnSenha').onclick = criarSenha;
-  }
-  var sair = document.getElementById('btnSair');
-  if (sair) sair.onclick = function () { auth.signOut(); };
-}
-
 function mostrarErro(msg) {
   var e = document.getElementById('erro');
   if (e) e.textContent = msg;
 }
-
+function urlVolta(idToken) {
+  var q = 'id_token=' + encodeURIComponent(idToken) + '&state=' + encodeURIComponent(estado);
+  if (appAlvo === 'android') return 'spacesurvivor://auth?' + q;
+  if (appAlvo === 'electron' && /^\d{2,5}$/.test(porta))
+    return 'http://127.0.0.1:' + porta + '/callback?' + q;
+  return '';
+}
+function renderInicio() {
+  conteudo.innerHTML =
+    '<p>Entre <strong>só com o Google</strong> para voltar ao aplicativo já conectado. ' +
+    'Não precisa criar senha: senha é só para quem entra por e-mail.</p>' +
+    '<button type="button" class="btn" id="btnGoogle"><span class="g" aria-hidden="true">G</span>Continuar com o Google</button>' +
+    '<p class="err" id="erro" role="alert"></p>' +
+    '<p class="small">É a mesma conta do Electric Calculator.</p>';
+  document.getElementById('btnGoogle').onclick = entrarGoogle;
+}
+function renderPronto(user, idToken) {
+  var volta = urlVolta(idToken);
+  var quem = '<div class="who"><div class="name">' + esc(user.displayName || (user.email || '').split('@')[0]) +
+    '</div><div class="mail">' + esc(user.email || '') + '</div></div>';
+  conteudo.innerHTML = quem +
+    '<div class="ok"><strong>Pronto!</strong><p>Você entrou com o Google.</p></div>' +
+    (volta
+      ? '<a class="btn btn-primary" style="text-align:center;text-decoration:none" href="' + esc(volta) + '">Voltar ao jogo</a>' +
+        '<p class="small">Toque em Voltar ao jogo para entrar no aplicativo já conectado.</p>'
+      : '<p class="small">Volte ao Space Survivor: você já está conectado nesta conta.</p>') +
+    '<div class="center"><button type="button" class="link" id="btnOutra">Usar outra conta do Google</button></div>';
+  document.getElementById('btnOutra').onclick = function () {
+    auth.signOut().then(renderInicio);
+  };
+  // A sessão desta página não precisa ficar aberta: a entrada já foi
+  // entregue ao aplicativo pelo botão acima.
+  auth.signOut().catch(function () {});
+}
 async function entrarGoogle() {
   if (busy) return; busy = true;
   var btn = document.getElementById('btnGoogle');
   if (btn) btn.disabled = true;
   try {
-    await auth.signInWithPopup(provider());
-    // onAuthStateChanged redesenha a tela.
+    var result;
+    if (auth.currentUser) {
+      // Sessão antiga nesta página: confirma de novo para pegar uma
+      // entrada nova do Google para entregar ao aplicativo.
+      result = await auth.currentUser.reauthenticateWithPopup(provider());
+    } else {
+      result = await auth.signInWithPopup(provider());
+    }
+    var idToken = result && result.credential && result.credential.idToken;
+    if (!idToken) throw new Error('sem token do Google');
+    renderPronto(result.user, idToken);
   } catch (e) {
     var code = (e && e.code) || '';
     if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-      // Navegador bloqueou a janelinha: vai pela página inteira e volta.
       try { await auth.signInWithRedirect(provider()); return; }
       catch (e2) { mostrarErro('Não foi possível conectar com o Google. Tente de novo.'); }
     } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
@@ -176,62 +178,18 @@ async function entrarGoogle() {
     if (btn) btn.disabled = false;
   }
 }
-
-async function criarSenha() {
-  if (busy) return;
-  var user = auth.currentUser;
-  if (!user || !user.email) { mostrarErro('Entre com o Google primeiro.'); return; }
-  var pw1 = document.getElementById('pw1'), pw2 = document.getElementById('pw2');
-  pw1.setAttribute('aria-invalid', 'false'); pw2.setAttribute('aria-invalid', 'false');
-  if (pw1.value.length < 6) {
-    pw1.setAttribute('aria-invalid', 'true');
-    mostrarErro('Crie uma senha com no mínimo 6 caracteres.');
-    return;
-  }
-  if (pw1.value !== pw2.value) {
-    pw2.setAttribute('aria-invalid', 'true');
-    mostrarErro('As duas senhas não são iguais. Confira e tente de novo.');
-    return;
-  }
-  busy = true;
-  var btn = document.getElementById('btnSenha');
-  if (btn) btn.disabled = true;
-  try {
-    var cred = firebase.auth.EmailAuthProvider.credential(user.email, pw1.value);
-    try {
-      await user.linkWithCredential(cred);
-    } catch (e) {
-      if (e && e.code === 'auth/requires-recent-login') {
-        // Sessão antiga: confirma com o Google e tenta ligar de novo.
-        await user.reauthenticateWithPopup(provider());
-        await user.linkWithCredential(cred);
-      } else { throw e; }
-    }
-    await user.reload();
-    render(auth.currentUser);
-  } catch (e) {
-    var code = (e && e.code) || '';
-    if (code === 'auth/weak-password') mostrarErro('Senha muito fraca. Crie uma senha com no mínimo 6 caracteres.');
-    else if (code === 'auth/email-already-in-use' || code === 'auth/credential-already-in-use' ||
-             code === 'auth/provider-already-linked')
-      mostrarErro('Esta conta já tem senha. Volte ao aplicativo e entre com e-mail e senha.');
-    else if (code === 'auth/network-request-failed')
-      mostrarErro('Sem conexão com a internet. Confira a conexão e tente de novo.');
-    else mostrarErro('Não foi possível criar a senha agora. Tente de novo.');
-  } finally {
-    busy = false;
-    if (btn) btn.disabled = false;
-  }
-}
-
 // Completa um eventual login por redirecionamento (reserva do popup).
-auth.getRedirectResult().catch(function (e) {
-  if (e && e.code === 'auth/account-exists-with-different-credential') {
-    render(null);
-    mostrarErro('Este e-mail já tem conta com senha. Volte ao aplicativo e entre com e-mail e senha.');
+auth.getRedirectResult().then(function (result) {
+  if (result && result.user && result.credential && result.credential.idToken) {
+    renderPronto(result.user, result.credential.idToken);
+  } else {
+    renderInicio();
   }
+}).catch(function (e) {
+  renderInicio();
+  if (e && e.code === 'auth/account-exists-with-different-credential')
+    mostrarErro('Este e-mail já tem conta com senha. Volte ao aplicativo e entre com e-mail e senha.');
 });
-auth.onAuthStateChanged(function (u) { render(u); });
 </script>
 </body>
 </html>
