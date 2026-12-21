@@ -1,6 +1,7 @@
 # Space Survivor
 
-[![Jogar agora](https://img.shields.io/badge/%E2%96%B6%20JOGAR%20AGORA-no%20navegador-00FF88?style=for-the-badge)](https://viniciuscp147-web.github.io/Space-Survivor/)
+[![Jogar agora no celular](https://img.shields.io/badge/%E2%96%B6%20JOGAR%20AGORA-no%20celular-00FF88?style=for-the-badge)](https://viniciuscp147-web.github.io/Space-Survivor/mobile.html)
+[![Jogar agora no computador](https://img.shields.io/badge/%E2%96%B6%20JOGAR%20AGORA-no%20computador-00D4FF?style=for-the-badge)](https://viniciuscp147-web.github.io/Space-Survivor/desktop.html)
 
 ![Tela inicial do Space Survivor](docs/tela-inicial.png)
 
@@ -23,7 +24,8 @@ Quanto mais tempo você sobrevive, mais difícil fica.
 | **Mac** | [Baixe para Mac](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor-Mac.dmg) | Clique no link, o instalador (.dmg) baixa no seu computador. Abra o arquivo e arraste o aplicativo para a pasta Aplicativos. Na primeira vez, clique com o botão direito no aplicativo e escolha "Abrir". |
 | **iPhone e iPad** | [Baixe para iPhone/iPad](https://viniciuscp147-web.github.io/Space-Survivor/) | Clique no link, ele abre no Safari. Toque em Compartilhar e depois em "Adicionar à Tela de Início". Fica igual a um aplicativo, com ícone na tela, e abre com os controles de toque. |
 | **Googlebook e Chromebook** | [Baixe para Googlebook/Chromebook](https://viniciuscp147-web.github.io/Space-Survivor/) | Clique no link, ele abre no Chrome. Clique no ícone de instalar, na barra de endereço. Fica igual a um aplicativo, com ícone na tela, e joga pelo teclado. |
-| **Web** | [Baixe para Web](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor.html) | Para quem não quer instalar nada: clique no link para baixar só o arquivo HTML e abra ele no navegador. O jogo inteiro está dentro desse arquivo, com os sons. |
+| **Web (celular)** | [Baixe para Web (celular)](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor-Web-Celular.html) | Para jogar no celular sem instalar nada: baixe só o arquivo HTML e abra ele no navegador do celular. Vem com os botões na tela (setas, arma e habilidade). O jogo inteiro está dentro desse arquivo, com os sons. |
+| **Web (computador)** | [Baixe para Web (computador)](https://github.com/viniciuscp147-web/Space-Survivor/releases/latest/download/Space-Survivor-Web-Computador.html) | Para jogar no computador sem instalar nada: baixe só o arquivo HTML e abra ele no navegador. Joga só no teclado, sem botões na tela. O jogo inteiro está dentro desse arquivo, com os sons. |
 
 ## Como jogar
 
@@ -67,8 +69,6 @@ Quanto mais tempo você sobrevive, mais difícil fica.
 Space-Survivor/
 ├── index.html              # entrada do site/PWA: escolhe mobile ou desktop
 ├── desktop.html            # jogo de computador (teclado), arquivo único com sons
-├── mobile.html             # jogo de celular/tablet (setas na tela), arquivo único
-├── Space-Survivor.html     # download Web (mesmo jogo de computador)
 ├── manifest.webmanifest    # instalação como aplicativo (PWA)
 ├── sw.js                   # service worker do PWA (abre sem internet)
 ├── icon.svg / icon-*.png   # ícone do jogo

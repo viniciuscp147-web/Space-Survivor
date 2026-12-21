@@ -597,6 +597,14 @@
             color: var(--brand-primary);
         }
 
+
+        /* Ícones desenhados (verde neon / azul) */
+        .action-btn.shoot .btn-icon { color: var(--brand-primary); }
+        .btn-icon svg { display: block; filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.55)); }
+        #pauseBtn svg { display: block; filter: drop-shadow(0 0 5px rgba(0, 255, 136, 0.6)); }
+        .action-btn.shoot { border-color: var(--brand-primary); box-shadow: 0 6px 24px rgba(0,0,0,0.5), inset 0 2px 6px rgba(255,255,255,0.05), 0 0 24px rgba(0,255,136,0.28); }
+        .action-btn.shoot:active, .action-btn.shoot.pressed { border-color: var(--brand-primary); box-shadow: 0 3px 12px rgba(0,0,0,0.5), inset 0 3px 8px rgba(0,0,0,0.4), 0 0 40px rgba(0,255,136,0.5); }
+
         /* Cooldown overlay for ability button */
         .cooldown-overlay {
             position: absolute;
@@ -1755,7 +1763,7 @@ body.canhoto #botoesAcao {
     </div>
 
     <!-- Pause Button -->
-    <button id="pauseBtn" onclick="pauseGame()">⏸</button>
+    <button id="pauseBtn" onclick="pauseGame()" aria-label="Pausar"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><defs><linearGradient id="pauseGrad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00FF88"/><stop offset="100%" stop-color="#00D4FF"/></linearGradient></defs><rect x="13" y="10" width="8" height="28" rx="3" fill="url(#pauseGrad)"/><rect x="27" y="10" width="8" height="28" rx="3" fill="url(#pauseGrad)"/></svg></button>
 
     <!-- Setas juntinhas em cruz (esquerda) + arma/habilidade (direita) -->
     <div id="setas">
@@ -1766,12 +1774,12 @@ body.canhoto #botoesAcao {
     </div>
     <div id="botoesAcao">
         <button class="action-btn ability" id="abilityBtn" aria-label="Habilidade">
-            <span class="btn-icon">&#9889;</span>
+            <span class="btn-icon"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="8" y1="2" x2="40" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#7DFFC4"/><stop offset="45%" stop-color="#00FF88"/><stop offset="100%" stop-color="#00D4FF"/></linearGradient></defs><path d="M27.5 3 L10 27.5 L21.5 27.5 L17.5 45 L38 19.5 L26 19.5 Z" fill="url(#boltGrad)" stroke="#063B2A" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
             <div class="cooldown-overlay" id="abilityCooldownOverlay"></div>
             <div class="cooldown-text" id="abilityCooldownText"></div>
         </button>
         <button class="action-btn shoot" id="shootBtn" aria-label="Arma">
-            <span class="btn-icon">&#128299;</span>
+            <span class="btn-icon"><svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><defs><linearGradient id="blasterGrad" x1="4" y1="10" x2="44" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#7DFFC4"/><stop offset="50%" stop-color="#00FF88"/><stop offset="100%" stop-color="#00B8D9"/></linearGradient></defs><path d="M42 6 L44.5 11.5 L50 10 L46 14.5 L49.5 18 L43.5 17.5 L42 23 L39.5 17.5 L34 18.5 L38 14 L35 10 L40.5 11.5 Z" fill="#00D4FF" transform="translate(-4 -2)"/><path d="M4 16 L26 12 L36 14 L36 22 L28 24 L25 33 L29 41.5 L20 43.5 L15 34.5 L10 34.5 L8 25 L4 24 Z" fill="url(#blasterGrad)" stroke="#063B2A" stroke-width="1.8" stroke-linejoin="round"/><rect x="31" y="15.5" width="6" height="5" rx="1.5" fill="#0A2E4A"/><circle cx="17" cy="20" r="4" fill="#06283D" stroke="#00D4FF" stroke-width="1.8"/><circle cx="17" cy="20" r="1.8" fill="#00D4FF"/><path d="M11 13.8 L21 12.2 L21 15.8 L11.5 17.2 Z" fill="#06283D" opacity="0.55"/></svg></span>
         </button>
     </div>
 
