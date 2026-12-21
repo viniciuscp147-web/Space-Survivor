@@ -4800,27 +4800,100 @@ let ssUser = null, ssAuthView = 'login', ssAuthEmail = '', ssAuthName = '', ssAu
 let ssApplyingCloud = false;
 let ssCloudLoadedUid = ''; // só salva na nuvem depois de ler/mesclar o progresso dela
 
-// Aplicativo instalado (APK, computador e até o HTML baixado) roda em
-// file:// e o Firebase recusa o popup do Google ali
-// (auth/operation-not-supported-in-this-environment: o protocolo precisa
-// ser http/https; e a página helper do Firebase mostra "The requested
-// action is invalid." para origem não autorizada). Nesses ambientes o
-// botão do Google abre a página hospedada da conta (conta.html no GitHub
-// Pages, origem autorizada) no navegador do aparelho/computador: lá a
-// pessoa entra com o Google, cria uma senha para a MESMA conta e volta ao
-// aplicativo para entrar com e-mail e senha. No navegador/PWA (https) o
-// popup continua como antes.
+// Aplicativo instalado (APK e computador) roda em file:// e o Firebase
+// recusa o popup do Google ali (auth/operation-not-supported-in-this-
+// environment). Nesses ambientes o botão do Google abre a página
+// hospedada da conta (conta.html no GitHub Pages, origem autorizada) no
+// navegador do aparelho: lá a pessoa entra só com o Google, sem criar
+// senha nenhuma, e a página devolve a entrada direto para o aplicativo
+// (celular: link spacesurvivor://auth; computador: retorno local
+// 127.0.0.1), que entra com signInWithCredential. Senha só existe para
+// quem entra por e-mail e senha. No navegador/PWA (https) o popup
+// continua como antes.
 const SS_CONTA_URL = 'https://viniciuscp147-web.github.io/Space-Survivor/conta.html';
 function ssIsInstalledApp() { return location.protocol === 'file:'; }
-function ssGoogleViaBrowser() {
-    try { window.open(SS_CONTA_URL, '_blank'); } catch (e) { /* o aviso abaixo mostra o endereço */ }
+let ssGoogleState = '', ssGooglePurpose = 'login', ssGoogleResolve = null;
+function ssGoogleBridge() {
+    if (window.SSAndroid && window.SSAndroid.googleLogin) return 'android';
+    if (window.SSDesktop && window.SSDesktop.googleLogin) return 'desktop';
+    return '';
+}
+function ssNewGoogleState() {
+    const a = new Uint8Array(16);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a)
+        : a.forEach((_, i) => { a[i] = Math.floor(Math.random() * 256); });
+    return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+// Recebe a entrada do Google devolvida pela página da conta (token de
+// curta duração + código de conferência gerado aqui). Nunca registra o
+// token em log nem guarda em disco: usa na hora e descarta.
+window.ssGoogleToken = async function (idToken, state) {
+    if (!idToken || !state || state !== ssGoogleState) return;
+    ssGoogleState = '';
+    const purpose = ssGooglePurpose; ssGooglePurpose = 'login';
+    const resolve = ssGoogleResolve; ssGoogleResolve = null;
+    try {
+        const fb = await ssGetFB(); if (!fb) { if (resolve) resolve(false); return; }
+        const cred = fb.authMod.GoogleAuthProvider.credential(idToken);
+        if (purpose === 'reauth' && fb.auth.currentUser) {
+            await fb.authMod.reauthenticateWithCredential(fb.auth.currentUser, cred);
+            if (resolve) resolve(true);
+        } else {
+            await fb.authMod.signInWithCredential(fb.auth, cred);
+            ssSnack('Conectado com o Google.');
+            if (resolve) resolve(true);
+        }
+    } catch (e) {
+        const code = (e && e.code) || '';
+        if (code === 'auth/account-exists-with-different-credential')
+            ssSnack('Este e-mail já tem conta com senha. Entre com e-mail e senha.');
+        else if (code === 'auth/network-request-failed')
+            ssSnack('Sem conexão com a internet. Confira a conexão e tente de novo.');
+        else ssSnack('Não foi possível conectar com o Google. Tente de novo.');
+        if (resolve) resolve(false);
+    }
+};
+function ssGoogleViaBrowser(purpose) {
+    const bridge = ssGoogleBridge();
+    if (!bridge) {
+        // HTML baixado aberto no navegador: não há aplicativo para receber
+        // a volta. Google funciona no site/PWA e nos aplicativos; aqui o
+        // caminho é e-mail e senha.
+        ssDialog('Entrar com o Google',
+            '<div class="ss-sub">Neste arquivo baixado o Google não consegue voltar para cá. ' +
+            'Entre com o Google no <strong>site do jogo</strong> ou no <strong>aplicativo instalado</strong>, ' +
+            'ou entre aqui com o seu <strong>e-mail e senha</strong>.</div>' +
+            '<div class="ss-sub">Site do jogo: https://viniciuscp147-web.github.io/Space-Survivor/</div>',
+            'Entendi', () => true, false);
+        return Promise.resolve(false);
+    }
+    ssGooglePurpose = purpose || 'login';
+    ssGoogleState = ssNewGoogleState();
+    const done = new Promise((resolve) => { ssGoogleResolve = resolve; });
+    try {
+        if (bridge === 'android') {
+            window.SSAndroid.googleLogin(ssGoogleState);
+        } else {
+            // Computador: o Electron abre o navegador e espera a volta
+            // local; o resultado chega por esta promessa.
+            window.SSDesktop.googleLogin(ssGoogleState).then((r) => {
+                if (r && r.idToken) window.ssGoogleToken(r.idToken, r.state);
+                else if (ssGoogleResolve) { const f = ssGoogleResolve; ssGoogleResolve = null; f(false); }
+            }).catch(() => {
+                if (ssGoogleResolve) { const f = ssGoogleResolve; ssGoogleResolve = null; f(false); }
+            });
+        }
+    } catch (e) {
+        ssSnack('Não foi possível abrir o navegador. Tente de novo.');
+        if (ssGoogleResolve) { const f = ssGoogleResolve; ssGoogleResolve = null; f(false); }
+        return done;
+    }
     ssDialog('Entrar com o Google',
-        '<div class="ss-sub">No aplicativo instalado, o Google abre no navegador deste aparelho:</div>' +
-        '<div class="ss-sub">1. Na página que abriu, toque em <strong>Continuar com o Google</strong> e escolha a sua conta.<br>' +
-        '2. Crie uma <strong>senha</strong> para essa mesma conta.<br>' +
-        '3. Volte aqui e entre com o seu <strong>e-mail e essa senha</strong>.</div>' +
-        '<div class="ss-sub">Se a página não abrir, abra no navegador: ' + SS_CONTA_URL + '</div>',
+        '<div class="ss-sub">O Google abriu no navegador deste aparelho. ' +
+        'Escolha a sua conta lá e toque em <strong>Voltar ao jogo</strong>: ' +
+        'você entra aqui direto, <strong>sem criar senha</strong>.</div>',
         'Entendi', () => true, false);
+    return done;
 }
 
 function ssEsc(s) {
@@ -4940,6 +5013,7 @@ async function ssCloudInit() {
             reauthenticateWithCredential: (user, cred) => user.reauthenticateWithCredential(cred),
             reauthenticateWithPopup: (user, p) => user.reauthenticateWithPopup(p),
             signInWithPopup: (auth, p) => auth.signInWithPopup(p),
+            signInWithCredential: (auth, c) => auth.signInWithCredential(c),
             signInWithEmailAndPassword: (auth, e, p) => auth.signInWithEmailAndPassword(e, p),
             createUserWithEmailAndPassword: (auth, e, p) => auth.createUserWithEmailAndPassword(e, p),
             updateProfile: (user, o) => user.updateProfile(o),
@@ -5053,9 +5127,7 @@ async function ssLoginError(fb, email, err) {
             if (methods.includes('password'))
                 return { field: 'ssPw', msg: 'Senha errada. Confira a senha e tente de novo.' };
             if (methods.includes('google.com'))
-                return { field: 'ssEm', msg: ssIsInstalledApp()
-                ? 'Este e-mail já tem conta pelo Google. Toque em "Continuar com o Google" para criar uma senha e entrar aqui.'
-                : 'Este e-mail já tem conta pelo Google. Use o botão "Continuar com o Google".' };
+                return { field: 'ssEm', msg: 'Este e-mail já tem conta pelo Google. Use o botão "Continuar com o Google".' };
         } catch (e) { /* inconclusivo: cai na mensagem honesta abaixo */ }
         return { field: 'ssPw', msg: 'E-mail ou senha incorretos. Se ainda não tem conta, toque em Criar uma.' };
     }
@@ -5094,14 +5166,10 @@ function ssReauthDialog(fb, user) {
     const hasPassword = providers.includes('password');
     const hasGoogle = providers.includes('google.com');
     if (ssIsInstalledApp() && !hasPassword) {
-        // Conta só do Google no aplicativo instalado: a confirmação por
-        // popup não funciona em file://. A pessoa cria uma senha na página
-        // da conta e volta para confirmar com ela.
-        return ssDialog('Confirmar sua identidade',
-            '<div class="ss-sub">Sua conta ainda não tem senha e, no aplicativo instalado, a confirmação pelo Google abre no navegador. Toque em <strong>Abrir página da conta</strong>, entre com o Google, crie uma senha e volte aqui para excluir a conta confirmando com essa senha.</div>',
-            'Abrir página da conta',
-            () => { try { window.open(SS_CONTA_URL, '_blank'); } catch (e) {} return true; }, true)
-            .then(() => false);
+        // Conta só do Google no aplicativo instalado: a confirmação abre
+        // a página da conta no navegador e volta direto para cá, sem
+        // criar senha nenhuma.
+        return ssGoogleViaBrowser('reauth');
     }
     const googleHere = hasGoogle && !ssIsInstalledApp();
     const body = '<div class="ss-sub">Por segurança, confirme que é você antes de excluir a conta.' +
@@ -5192,7 +5260,7 @@ function ssRenderAccount() {
     const googleBtn = '<button type="button" class="btn btn-secondary btn-block ss-google-btn" onclick="ssAccount.google()">' +
         '<span aria-hidden="true" class="ss-google-g">G</span>Continuar com o Google</button>';
     const googleNote = ssIsInstalledApp()
-        ? '<div class="ss-sub">No aplicativo instalado, o Google abre no navegador: entre lá, crie uma senha para a sua conta e volte aqui para entrar com e-mail e senha.</div>'
+        ? '<div class="ss-sub">No aplicativo instalado, o Google abre no navegador e volta direto para cá. Sem criar senha: senha só para quem entra por e-mail.</div>'
         : '';
     const divider = '<div class="ss-divider"><hr><span>ou por e-mail</span><hr></div>';
     const emailField = '<label class="ss-tf"><span>E-mail</span>' +
