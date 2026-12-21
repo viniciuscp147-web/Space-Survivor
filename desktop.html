@@ -5772,6 +5772,30 @@ function renderKeyLabels() { ['up', 'down', 'left', 'right', 'shoot', 'pause', '
 
  // ============ COLLISION ============
  function circleHit(a, b) { return dist(a, b) < a.radius + b.radius; }
+ // Colisao nave x asteroide pelo desenho de verdade: o asteroide e um
+ // poligono irregular (pontas e reentrancias), entao o circulo cheio
+ // registrava batida antes de encostar. Aqui mede a distancia da nave
+ // ate a borda desenhada do asteroide.
+ function asteroidTocouNave(ast) {
+     const dx = player.x - ast.x, dy = player.y - ast.y;
+     if (dx * dx + dy * dy > (ast.radius + 24) * (ast.radius + 24)) return false;
+     const cos = Math.cos(-ast.rot), sin = Math.sin(-ast.rot);
+     const lx = dx * cos - dy * sin, ly = dx * sin + dy * cos;
+     const pts = ast.pts;
+     if (!pts || pts.length < 6) return Math.hypot(dx, dy) < ast.radius * 0.8 + 12;
+     let dentro = false, menor = Infinity;
+     for (let i = 0; i < pts.length; i += 2) {
+         const x1 = pts[i], y1 = pts[i + 1];
+         const j = (i + 2) % pts.length;
+         const x2 = pts[j], y2 = pts[j + 1];
+         const ex = x2 - x1, ey = y2 - y1;
+         const t = Math.max(0, Math.min(1, ((lx - x1) * ex + (ly - y1) * ey) / (ex * ex + ey * ey || 1)));
+         menor = Math.min(menor, Math.hypot(lx - (x1 + ex * t), ly - (y1 + ey * t)));
+         if ((y1 > ly) !== (y2 > ly) && lx < (x2 - x1) * (ly - y1) / (y2 - y1) + x1) dentro = !dentro;
+     }
+     return dentro || menor < 12;
+ }
+
 
  // ============ PLAYER UPDATE ============
 function updatePlayer(dt) {
@@ -6768,7 +6792,7 @@ function updatePlayer(dt) {
      const isPhasing = player.voidWalkerPhasing === true;
      const isInvisible = player.phantomActive || player.voidWalkerInvisible;
      const isImmune = isPhasing || isInvisible;
-     if (invuln <= 0 && !isImmune) { for (let j = asteroids.length - 1; j >= 0; j--) { if (circleHit(player, asteroids[j])) { destroyAsteroid(asteroids[j], j, false); hurtPlayer(); break; } } }
+     if (invuln <= 0 && !isImmune) { for (let j = asteroids.length - 1; j >= 0; j--) { if (asteroidTocouNave(asteroids[j])) { destroyAsteroid(asteroids[j], j, false); hurtPlayer(); break; } } }
      if (invuln <= 0 && !isImmune) { for (const a of aliens) { if (circleHit(player, a)) { hurtPlayer(); break; } } }
      if (invuln <= 0 && !isImmune) {
          for (let i = enemyBullets.length - 1; i >= 0; i--) {
