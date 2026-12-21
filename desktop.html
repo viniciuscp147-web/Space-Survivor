@@ -1456,6 +1456,58 @@
         .screen, .shop-grid { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
         .screen input[type="range"] { touch-action: none; }
         .screen button { touch-action: manipulation; }
+    
+        /* ===== Conta na nuvem (Configurações) ===== */
+        #accountSection { width: 100%; max-width: 420px; margin-top: var(--space-3); text-align: left; }
+        #accountSection .btn { margin-top: var(--space-2); }
+        .ss-sub { font-size: var(--text-sm, 14px); color: var(--text-muted, #9fb3c8); line-height: 1.45; margin-bottom: var(--space-2); }
+        .ss-tf { display: block; margin-bottom: var(--space-2); }
+        .ss-tf span { display: block; font-size: var(--text-xs, 12px); letter-spacing: .08em; color: var(--text-muted, #9fb3c8); margin-bottom: 4px; }
+        .ss-tf input { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px;
+            border: 1px solid rgba(0, 255, 136, .45); background: rgba(6, 10, 18, .85);
+            color: #eafff3; font-size: 16px; outline: none; }
+        .ss-tf input:focus { border-color: #00FF88; box-shadow: 0 0 0 2px rgba(0, 255, 136, .25); }
+        .ss-tf input[aria-invalid="true"] { border-color: #FF4757; }
+        .ss-ferr { display: block; color: #ff7b8a; font-size: 12.5px; min-height: 16px; margin-top: 4px; }
+        .ss-pw-wrap { position: relative; }
+        .ss-pw-wrap input { padding-right: 52px; }
+        .ss-pw-eye { position: absolute; right: 4px; top: 22px; width: 44px; height: 44px;
+            background: none; border: 0; cursor: pointer; font-size: 16px; }
+        .ss-google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; }
+        .ss-google-g { width: 24px; height: 24px; border-radius: 50%; background: #4285F4; color: #fff;
+            font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+        .ss-divider { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+        .ss-divider hr { flex: 1; border: 0; border-top: 1px solid rgba(159, 179, 200, .35); }
+        .ss-divider span { font-size: 11px; color: var(--text-muted, #9fb3c8); }
+        .ss-forgot-row { text-align: right; }
+        .ss-forgot-row button, .ss-small-link button { border: 0; background: none; color: #00D4FF;
+            font-size: 13px; font-weight: 600; cursor: pointer; padding: 8px 2px; }
+        .ss-small-link { text-align: center; margin-top: 10px; }
+        .ss-small-link button { color: var(--text-muted, #9fb3c8); font-weight: 400; }
+        .ss-small-link strong { color: #00FF88; }
+        .ss-user-row { display: flex; gap: 14px; align-items: center; margin-bottom: var(--space-2); }
+        .ss-avatar { width: 50px; height: 50px; border-radius: 50%; flex: none; font-size: 26px;
+            background: rgba(0, 255, 136, .14); display: flex; align-items: center; justify-content: center; }
+        .ss-user-info { min-width: 0; }
+        .ss-user-name { font-weight: 800; overflow-wrap: break-word; }
+        .ss-prov-badge { display: inline-block; margin-top: 4px; background: rgba(0, 212, 255, .16);
+            color: #00D4FF; border-radius: 4px; padding: 2px 6px; font-size: 10.5px; font-weight: 700; }
+        .ss-cloud-note { margin-top: var(--space-2); }
+        .ss-btn-danger { background: #FF4757 !important; border-color: #FF4757 !important; color: #fff !important; }
+        .ss-account-err { border: 1px solid #FF4757; border-radius: 10px; padding: 12px; margin-bottom: var(--space-2); }
+        .ss-snack { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 16px); z-index: 9999;
+            background: rgba(6, 20, 14, .96); color: #eafff3; border: 1px solid rgba(0, 255, 136, .6);
+            border-radius: 12px; padding: 12px 18px; font-size: 14px; max-width: min(92vw, 480px);
+            text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+        .ss-snack.on { opacity: 1; transform: translate(-50%, 0); }
+        .ss-ov { position: fixed; inset: 0; z-index: 9998; background: rgba(2, 6, 12, .78);
+            display: flex; align-items: center; justify-content: center; padding: 18px; }
+        .ss-dlg { width: 100%; max-width: 420px; background: #0a1420; border: 1px solid rgba(0, 255, 136, .5);
+            border-radius: 16px; padding: 22px; color: #eafff3; }
+        .ss-dlg h3 { margin: 0 0 12px; }
+        .ss-dlg-act { display: flex; gap: 10px; margin-top: 14px; }
+        .ss-dlg-act .btn { flex: 1; }
+
     </style>
 </head>
 <body>
@@ -1626,11 +1678,7 @@
                     </div>
                 </div>
             </div>
-
-            <button class="btn btn-secondary btn-block" style="max-width: 220px; margin-top: var(--space-2);" onclick="exportarSave()">EXPORTAR DADOS</button>
-            <button class="btn btn-secondary btn-block" style="max-width: 220px; margin-top: var(--space-2);" onclick="pedirImportarSave()">IMPORTAR DADOS</button>
-            <input type="file" id="importSaveInput" accept=".json,application/json" style="display: none;">
-            <button class="btn btn-secondary btn-block" style="max-width: 220px; margin-top: var(--space-2); background: #FF4757; border-color: #FF4757; color: #FFFFFF;" onclick="confirmarLimparSave()">LIMPAR DADOS</button>
+            <div id="accountSection"></div>
             <button class="btn btn-secondary btn-block" style="max-width: 220px; margin-top: var(--space-2);" onclick="goToMenu()">VOLTAR AO MENU</button>
         </div>
     </div>
@@ -4434,139 +4482,532 @@ if (!ownedAbilities.includes('dash')) ownedAbilities.push('dash');
  function loadNumber(key) { const n = parseInt(localStorage.getItem(key), 10); return Number.isFinite(n) ? n : 0; }
  function saveNumber(key, val) { localStorage.setItem(key, String(val)); }
 
- // Botão "LIMPAR DADOS" das configurações: apaga o progresso SÓ do modo
- // atual (normal apaga só o normal, admin apaga só o admin) depois de
- // confirmar. Sem volta. Para apagar tudo dos dois modos, use o arquivo
- // limpar-save.html.
- function confirmarLimparSave() {
-     const modo = IS_ADMIN_MODE ? 'ADMIN' : 'NORMAL';
-     const ok = confirm('Você quer apagar TODOS os dados do modo ' + modo + '?\n\nMoedas, naves, armas, skins, melhorias, habilidades e recordes desse modo serão apagados. Essa ação não tem volta.');
-     if (!ok) return;
-     chavesDoModo().forEach((k) => localStorage.removeItem(k));
-     location.reload();
- }
+// ============ CONTA NA NUVEM (Firebase Auth + Firestore) ============
+// Mesmo sistema do Electric Calculator: login de verdade com Google e
+// e-mail/senha, mesmo projeto Firebase. O progresso do jogo fica no campo
+// "spaceSurvivor" do documento usuarios/{uid} — separado do campo "db" do
+// Electric Calculator, sem misturar os dados dos dois aplicativos.
+// Sem login, o progresso continua salvo só neste aparelho, como antes.
+const SS_FIREBASE_CONFIG = {apiKey:"AIzaSyAOL2I29Haiby3XcZIEbXRziAQEpILRUfc",authDomain:"eletric-calculator.firebaseapp.com",projectId:"eletric-calculator",storageBucket:"eletric-calculator.firebasestorage.app",messagingSenderId:"774906946730",appId:"1:774906946730:web:c3f34df0a4371740969cd3"};
+const SS_FB_CDN = 'https://www.gstatic.com/firebasejs/12.5.0/';
+let SS_FB = null, SS_FBApp = null, ssCloudTimer = null;
+let ssAuthReady = false, ssAuthLoadError = '', ssAccountDeleting = false;
+let ssUser = null, ssAuthView = 'login', ssAuthEmail = '', ssAuthName = '', ssAuthBusy = false;
+let ssApplyingCloud = false;
 
- // ============ EXPORTAR / IMPORTAR SAVE ============
- // O save exportado é um arquivo .json com o modo (normal ou admin), os
- // dados daquele modo e uma soma de verificação. Na importação o arquivo
- // é validado: tem que ser do Space Survivor, da versão certa, do MESMO
- // modo da página atual e com a soma de verificação intacta. Isso impede
- // importar um save do admin dentro do modo normal (e vice-versa) e
- // impede usar um arquivo alterado. Atenção: a soma de verificação só
- // atrapalha edição casual — nada no navegador impede uma pessoa
- // determinada de editar o arquivo, porque o jogo roda no computador dela.
- function modoAtual() { return IS_ADMIN_MODE ? 'admin' : 'normal'; }
+function ssEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function ssSnack(msg) {
+    let el = document.getElementById('ssSnack');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'ssSnack';
+        el.setAttribute('role', 'status');
+        document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.className = 'ss-snack on';
+    clearTimeout(ssSnack.t);
+    ssSnack.t = setTimeout(() => { el.className = 'ss-snack'; }, 4200);
+}
+function ssSetAuthErr(inputId, errId, msg) {
+    const inp = document.getElementById(inputId), el = document.getElementById(errId);
+    if (inp) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (el) el.textContent = msg || '';
+    return !!msg;
+}
+const ssValidEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
- function chavesDoModo() {
-     const chaves = [];
-     for (let i = 0; i < localStorage.length; i++) {
-         const k = localStorage.key(i);
-         if (!k) continue;
-         if (IS_ADMIN_MODE) {
-             if (k.indexOf('ss_admin_') === 0) chaves.push(k);
-         } else {
-             if (k.indexOf('ss_') === 0 && k.indexOf('ss_admin_') !== 0) chaves.push(k);
-         }
-     }
-     return chaves;
- }
+// ---- Progresso local <-> nuvem ----
+function ssCollectProgress() {
+    const data = {};
+    Object.values(STORAGE_KEYS_NORMAL).forEach((k) => {
+        const v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+    });
+    return data;
+}
+function ssMergeProgress(local, cloud) {
+    // Junta sem apagar nada: recordes/moedas ficam com o maior valor, itens
+    // comprados unem os dois lados, melhorias ficam com o maior nível e as
+    // escolhas atuais (nave/arma/etc.) vêm da nuvem quando existirem lá.
+    const out = Object.assign({}, local, cloud);
+    const numKeys = ['ss_highScore', 'ss_longestTime', 'ss_totalLarge', 'ss_totalMedium',
+        'ss_totalSmall', 'ss_totalAliens', 'ss_coins'];
+    numKeys.forEach((k) => {
+        const a = parseFloat(local[k]), b = parseFloat(cloud[k]);
+        const m = Math.max(Number.isFinite(a) ? a : 0, Number.isFinite(b) ? b : 0);
+        if (local[k] !== undefined || cloud[k] !== undefined) out[k] = String(m);
+    });
+    ['ss_ownedShips', 'ss_ownedWeapons', 'ss_ownedSkins', 'ss_ownedTrails', 'ss_ownedAbilities']
+        .forEach((k) => {
+            try {
+                const a = JSON.parse(local[k] || '[]'), b = JSON.parse(cloud[k] || '[]');
+                const union = [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])])];
+                if (union.length) out[k] = JSON.stringify(union);
+            } catch (e) { /* mantém o valor da nuvem/local como está */ }
+        });
+    try {
+        const a = JSON.parse(local.ss_upgrades || '{}'), b = JSON.parse(cloud.ss_upgrades || '{}');
+        const merged = Object.assign({}, a);
+        Object.keys(b).forEach((id) => { merged[id] = Math.max(merged[id] || 0, b[id] || 0); });
+        if (Object.keys(merged).length) out.ss_upgrades = JSON.stringify(merged);
+    } catch (e) { /* idem */ }
+    return out;
+}
+function ssApplyProgress(data) {
+    let changed = false;
+    ssApplyingCloud = true;
+    Object.keys(data).forEach((k) => {
+        if (Object.values(STORAGE_KEYS_NORMAL).includes(k) && localStorage.getItem(k) !== data[k]) {
+            localStorage.setItem(k, data[k]);
+            changed = true;
+        }
+    });
+    ssApplyingCloud = false;
+    return changed;
+}
+function ssCloudSave(now) {
+    if (!SS_FB || !ssUser || ssAccountDeleting || IS_ADMIN_MODE) return;
+    clearTimeout(ssCloudTimer);
+    const write = () => {
+        if (ssAccountDeleting || !ssUser) return;
+        SS_FB.fsMod.setDoc(
+            SS_FB.fsMod.doc(SS_FB.db, 'usuarios', ssUser.uid),
+            { spaceSurvivor: { data: ssCollectProgress(), upd: Date.now() } },
+            { merge: true }
+        ).catch(() => { /* sem internet agora: tenta no próximo salvamento */ });
+    };
+    if (now) write(); else ssCloudTimer = setTimeout(write, 800);
+}
+// Qualquer salvamento do jogo (comprar, recorde, configurações) agenda a
+// subida para a nuvem quando a pessoa está logada.
+(function ssWatchLocalSaves() {
+    const original = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function (key, value) {
+        original(key, value);
+        if (!ssApplyingCloud && typeof key === 'string' &&
+            key.indexOf('ss_') === 0 && key.indexOf('ss_admin_') !== 0) {
+            ssCloudSave(false);
+        }
+    };
+})();
 
- function checksumSave(modo, data) {
-     const s = modo + '|' + JSON.stringify(data);
-     let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-     for (let i = 0; i < s.length; i++) {
-         const ch = s.charCodeAt(i);
-         h1 = Math.imul(h1 ^ ch, 2654435761);
-         h2 = Math.imul(h2 ^ ch, 1597334677);
-     }
-     h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-     return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
- }
+async function ssCloudInit() {
+    if (SS_FB) return SS_FB;
+    try {
+        const [app, auth, fs] = await Promise.all([
+            import(SS_FB_CDN + 'firebase-app.js'),
+            import(SS_FB_CDN + 'firebase-auth.js'),
+            import(SS_FB_CDN + 'firebase-firestore.js')
+        ]);
+        const a = SS_FBApp || (SS_FBApp = app.initializeApp(SS_FIREBASE_CONFIG));
+        SS_FB = { app: a, auth: auth.getAuth(a), db: fs.getFirestore(a), authMod: auth, fsMod: fs };
+        auth.onAuthStateChanged(SS_FB.auth, async (u) => {
+            ssAuthReady = true; ssAuthLoadError = '';
+            if (u && !ssAccountDeleting) {
+                ssUser = {
+                    email: u.email || '',
+                    name: u.displayName || (u.email || '').split('@')[0],
+                    prov: (u.providerData || []).some((p) => p.providerId === 'google.com') ? 'GOOGLE' : 'EMAIL',
+                    uid: u.uid
+                };
+                ssAuthView = 'login';
+                ssRenderAccount();
+                try {
+                    const snap = await fs.getDoc(fs.doc(SS_FB.db, 'usuarios', u.uid));
+                    const cloud = snap.exists() && snap.data().spaceSurvivor
+                        ? snap.data().spaceSurvivor.data : null;
+                    if (cloud && Object.keys(cloud).length) {
+                        const merged = ssMergeProgress(ssCollectProgress(), cloud);
+                        const changed = ssApplyProgress(merged);
+                        ssCloudSave(true);
+                        // Recarrega uma vez para o jogo reler moedas, itens e
+                        // recordes vindos da nuvem (sem apagar o que já tinha).
+                        const flag = 'ss_cloud_applied_' + u.uid;
+                        if (changed && sessionStorage.getItem(flag) !== String(snap.data().spaceSurvivor.upd || '')) {
+                            sessionStorage.setItem(flag, String(snap.data().spaceSurvivor.upd || ''));
+                            location.reload();
+                            return;
+                        }
+                    } else {
+                        // Nuvem vazia (primeiro login): sobe o progresso do aparelho.
+                        ssCloudSave(true);
+                    }
+                } catch (e) { /* sem internet agora: usa o progresso local */ }
+            } else {
+                ssUser = null;
+            }
+            ssRenderAccount();
+        });
+        return SS_FB;
+    } catch (e) {
+        ssAuthReady = true;
+        ssAuthLoadError = 'Não foi possível conectar ao serviço de contas. Confira sua internet e tente de novo.';
+        ssRenderAccount();
+        throw e;
+    }
+}
+async function ssGetFB() {
+    try { return await ssCloudInit(); }
+    catch (e) {
+        ssSnack('Sem conexão com o serviço de contas. Confira sua internet e tente de novo.');
+        return null;
+    }
+}
+function ssGoogleProvider(fb) {
+    const p = new fb.authMod.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: 'select_account' });
+    return p;
+}
+// Mesmas mensagens de erro do Electric Calculator.
+async function ssLoginError(fb, email, err) {
+    const code = (err && err.code) || '';
+    if (code === 'auth/wrong-password')
+        return { field: 'ssPw', msg: 'Senha errada. Confira a senha e tente de novo.' };
+    if (code === 'auth/user-not-found')
+        return { field: 'ssEm', msg: 'Não tem conta com este e-mail. Toque em "Criar uma" para criar a sua conta.' };
+    if (code === 'auth/invalid-email')
+        return { field: 'ssEm', msg: 'Insira um endereço de e-mail válido, como nome@exemplo.com.' };
+    if (code === 'auth/user-disabled')
+        return { field: 'ssEm', msg: 'Esta conta foi desativada. Fale com o suporte para reativar.' };
+    if (code === 'auth/too-many-requests')
+        return { field: 'ssPw', msg: 'Muitas tentativas seguidas. Espere um pouco e tente de novo.' };
+    if (code === 'auth/network-request-failed')
+        return { field: 'ssPw', msg: 'Sem conexão com a internet. Confira a conexão e tente de novo.' };
+    if (code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') {
+        try {
+            const methods = await fb.authMod.fetchSignInMethodsForEmail(fb.auth, email);
+            if (methods.includes('password'))
+                return { field: 'ssPw', msg: 'Senha errada. Confira a senha e tente de novo.' };
+            if (methods.includes('google.com'))
+                return { field: 'ssEm', msg: 'Este e-mail já tem conta pelo Google. Use o botão "Continuar com o Google".' };
+        } catch (e) { /* inconclusivo: cai na mensagem honesta abaixo */ }
+        return { field: 'ssPw', msg: 'E-mail ou senha incorretos. Se ainda não tem conta, toque em Criar uma.' };
+    }
+    return { field: 'ssPw', msg: 'Não foi possível entrar agora. Confira e-mail e senha e tente de novo.' };
+}
+function ssDialog(title, bodyHtml, okLabel, onOk, danger) {
+    return new Promise((resolve) => {
+        const o = document.createElement('div');
+        o.className = 'ss-ov';
+        o.innerHTML = '<div class="ss-dlg" role="dialog" aria-modal="true"><h3>' + title + '</h3>' +
+            bodyHtml + '<p class="ss-ferr" id="ssDlgErr" role="alert"></p>' +
+            '<div class="ss-dlg-act"><button type="button" class="btn btn-secondary" data-c>Cancelar</button>' +
+            '<button type="button" class="btn ' + (danger ? 'ss-btn-danger' : 'btn-primary') + '" data-o>' + okLabel + '</button></div></div>';
+        document.body.appendChild(o);
+        let done = false;
+        const finish = (v) => { if (!done) { done = true; o.remove(); resolve(v); } };
+        o.querySelector('[data-c]').onclick = () => finish(false);
+        o.querySelector('[data-o]').onclick = async () => {
+            const r = onOk ? await onOk(o) : true;
+            if (r !== false) finish(true);
+        };
+        o.addEventListener('keydown', (e) => { e.stopPropagation(); });
+        const first = o.querySelector('input');
+        if (first) first.focus();
+        ssDialog.closeCurrent = () => finish(true);
+    });
+}
+function ssDlgErr(msg) {
+    const e = document.getElementById('ssDlgErr');
+    if (e) e.textContent = msg;
+    return false;
+}
+// Pede a senha (ou o Google) de novo antes de excluir a conta, igual ao Electric.
+function ssReauthDialog(fb, user) {
+    const providers = (user.providerData || []).map((p) => p.providerId);
+    const hasPassword = providers.includes('password');
+    const hasGoogle = providers.includes('google.com');
+    const body = '<div class="ss-sub">Por segurança, confirme que é você antes de excluir a conta.' +
+        (hasPassword ? ' Insira a senha da conta.' : '') +
+        (hasGoogle && hasPassword ? ' Ou confirme com o Google no botão abaixo.' : '') + '</div>' +
+        (hasPassword ? '<label class="ss-tf"><span>Senha</span><input id="ssRpw" type="password" autocomplete="current-password"></label>' : '') +
+        (hasGoogle && hasPassword ? '<button type="button" class="btn btn-secondary btn-block" id="ssReauthGoogle">Confirmar com o Google</button>' : '');
+    const promise = ssDialog('Confirmar sua identidade', body,
+        hasPassword ? 'Confirmar' : 'Confirmar com o Google', async () => {
+            try {
+                if (hasPassword) {
+                    const pw = document.getElementById('ssRpw').value;
+                    if (!pw) return ssDlgErr('Insira a senha da conta.');
+                    const cred = fb.authMod.EmailAuthProvider.credential(user.email, pw);
+                    await fb.authMod.reauthenticateWithCredential(user, cred);
+                } else {
+                    await fb.authMod.reauthenticateWithPopup(user, ssGoogleProvider(fb));
+                }
+                return true;
+            } catch (e) {
+                return ssDlgErr('Não foi possível confirmar. Confira a senha e tente de novo.');
+            }
+        }, true);
+    const gBtn = document.getElementById('ssReauthGoogle');
+    if (gBtn) gBtn.onclick = async () => {
+        try {
+            await fb.authMod.reauthenticateWithPopup(user, ssGoogleProvider(fb));
+            if (ssDialog.closeCurrent) ssDialog.closeCurrent();
+        } catch (e) { ssDlgErr('Não foi possível confirmar com o Google. Tente de novo.'); }
+    };
+    return promise;
+}
+async function ssDeleteAccountFlow() {
+    const fb = await ssGetFB(); if (!fb) return;
+    const user = fb.auth.currentUser;
+    if (!user) { ssSnack('Você já está fora da conta.'); ssRenderAccount(); return; }
+    ssAccountDeleting = true;
+    let deleted = false;
+    try {
+        const last = user.metadata && user.metadata.lastSignInTime
+            ? Date.parse(user.metadata.lastSignInTime) : 0;
+        if (!last || Date.now() - last > 4 * 60000) {
+            if (!await ssReauthDialog(fb, user)) {
+                ssSnack('Exclusão cancelada. Nada foi apagado.');
+                return;
+            }
+        }
+        try {
+            // Apaga só o progresso do Space Survivor; os dados do Electric
+            // Calculator na mesma conta não são tocados.
+            await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'usuarios', user.uid),
+                { spaceSurvivor: fb.fsMod.deleteField() });
+        } catch (e) {
+            if (!e || e.code !== 'not-found') {
+                ssSnack('Não foi possível apagar seus dados agora. Nada foi excluído; tente de novo.');
+                return;
+            }
+        }
+        ssUser = null;
+        Object.values(STORAGE_KEYS_NORMAL).forEach((k) => localStorage.removeItem(k));
+        try {
+            await user.delete();
+        } catch (e) {
+            if (e && e.code === 'auth/requires-recent-login') {
+                if (!await ssReauthDialog(fb, user)) {
+                    ssSnack('Seus dados foram apagados, mas a conta ainda existe. Entre de novo para concluir a exclusão.');
+                    ssRenderAccount(); return;
+                }
+                await user.delete();
+            } else throw e;
+        }
+        deleted = true;
+        ssSnack('Conta excluída. Seus dados foram apagados.');
+        setTimeout(() => location.reload(), 1200);
+    } catch (e) {
+        ssSnack('Não foi possível concluir a exclusão agora. Tente de novo.');
+    } finally {
+        ssAccountDeleting = false;
+        if (deleted || !fb.auth.currentUser) ssUser = null;
+        ssRenderAccount();
+    }
+}
 
- function montarArquivoSave() {
-     const modo = modoAtual();
-     const data = {};
-     chavesDoModo().forEach((k) => { data[k] = localStorage.getItem(k); });
-     const agora = new Date().toISOString();
-     return {
-         arquivo: {
-             game: 'space-survivor',
-             formatVersion: 1,
-             mode: modo,
-             exportedAt: agora,
-             data: data,
-             checksum: checksumSave(modo, data),
-         },
-         nome: 'space-survivor-save-' + modo + '-' + agora.slice(0, 19).replace(/[:T]/g, '-') + '.json',
-     };
- }
+// ---- Tela da conta (mesmo fluxo do Electric Calculator) ----
+function ssRenderAccount() {
+    const box = document.getElementById('accountSection');
+    if (!box) return;
+    const googleBtn = '<button type="button" class="btn btn-secondary btn-block ss-google-btn" onclick="ssAccount.google()">' +
+        '<span aria-hidden="true" class="ss-google-g">G</span>Continuar com o Google</button>';
+    const divider = '<div class="ss-divider"><hr><span>ou por e-mail</span><hr></div>';
+    const emailField = '<label class="ss-tf"><span>E-mail</span>' +
+        '<input id="ssEm" type="email" autocomplete="email" placeholder="seu.email@exemplo.com" value="' +
+        ssEsc(ssAuthEmail) + '" oninput="ssAuthEmail=this.value" aria-invalid="false" aria-describedby="ssErrEmail">' +
+        '<small class="ss-ferr" id="ssErrEmail"></small></label>';
+    const passField = (label, autocomplete, action) =>
+        '<div class="ss-pw-wrap"><label class="ss-tf"><span>' + label + '</span>' +
+        '<input id="ssPw" type="password" autocomplete="' + autocomplete + '" ' +
+        'onkeydown="if(event.key===\'Enter\')' + action + '" aria-invalid="false" aria-describedby="ssErrPass">' +
+        '<small class="ss-ferr" id="ssErrPass"></small></label>' +
+        '<button type="button" class="ss-pw-eye" onclick="ssAccount.pwv(this)" aria-label="Mostrar ou ocultar senha" aria-pressed="false">👁</button></div>';
+    const smallLink = (action, text) =>
+        '<div class="ss-small-link"><button type="button" onclick="' + action + '">' + text + '</button></div>';
+    const errBanner = ssAuthLoadError
+        ? '<div class="ss-account-err"><strong>Sem conexão</strong><div>' + ssEsc(ssAuthLoadError) + '</div></div>' : '';
+    let body;
+    if (!ssAuthReady) {
+        body = errBanner + '<div class="ss-sub">Verificando sua conta…</div>';
+    } else if (ssUser) {
+        body = '<div class="ss-user-row"><div class="ss-avatar" aria-hidden="true">👤</div><div class="ss-user-info">' +
+            '<div class="ss-user-name">' + ssEsc(ssUser.name) + '</div>' +
+            '<div class="ss-sub">' + ssEsc(ssUser.email) + '</div>' +
+            '<span class="ss-prov-badge">' + (ssUser.prov === 'GOOGLE' ? 'Conta Google' : 'Conta por e-mail') + '</span>' +
+            '</div></div>' +
+            '<div class="ss-sub ss-cloud-note">Seu progresso (moedas, naves, armas, melhorias e recordes) fica guardado na sua conta: entre com o mesmo login em qualquer aparelho para continuar de onde parou.</div>' +
+            '<button type="button" class="btn btn-secondary btn-block" onclick="ssAccount.logout()">Sair da conta</button>' +
+            '<button type="button" class="btn btn-block ss-btn-danger" onclick="ssAccount.deleteAccount()">Excluir conta</button>';
+    } else if (ssAuthView === 'create') {
+        body = errBanner +
+            '<div class="ss-sub">Crie sua conta para guardar seu progresso do jogo.</div>' +
+            googleBtn + divider +
+            '<label class="ss-tf"><span>Nome</span><input id="ssNm" type="text" autocomplete="name" placeholder="Seu nome" value="' +
+            ssEsc(ssAuthName) + '" oninput="ssAuthName=this.value" aria-invalid="false" aria-describedby="ssErrName">' +
+            '<small class="ss-ferr" id="ssErrName"></small></label>' +
+            emailField +
+            passField('Senha', 'new-password', 'ssAccount.createAccount()') +
+            '<button type="button" class="btn btn-primary btn-block" onclick="ssAccount.createAccount()">Criar conta</button>' +
+            smallLink('ssAccount.goLogin()', 'Já tem conta? <strong>Entrar.</strong>');
+    } else if (ssAuthView === 'forgot') {
+        body = errBanner +
+            '<div class="ss-sub">Informe só o seu e-mail. Enviamos um e-mail de confirmação: é só tocar no link dele para criar a nova senha — não precisa da senha antiga nem digitar código.</div>' +
+            emailField +
+            '<button type="button" class="btn btn-primary btn-block" onclick="ssAccount.forgot()">Enviar e-mail de redefinição</button>' +
+            smallLink('ssAccount.goLogin()', 'Voltar para o login');
+    } else {
+        body = errBanner +
+            '<div class="ss-sub">Entre para guardar seu progresso do jogo na sua conta.</div>' +
+            googleBtn + divider +
+            emailField +
+            passField('Senha', 'current-password', 'ssAccount.login()') +
+            '<div class="ss-forgot-row"><button type="button" onclick="ssAccount.goForgot()">Esqueci minha senha</button></div>' +
+            '<button type="button" class="btn btn-primary btn-block" onclick="ssAccount.login()">Entrar</button>' +
+            smallLink('ssAccount.goCreate()', 'Não tem conta? <strong>Criar uma.</strong>');
+    }
+    const titles = { login: 'SUA CONTA', create: 'CRIAR CONTA', forgot: 'ESQUECI MINHA SENHA' };
+    box.innerHTML = '<h2 class="section-title">' + (ssUser ? 'SUA CONTA' : titles[ssAuthView]) + '</h2>' + body;
+    box.querySelectorAll('input').forEach((i) => {
+        i.addEventListener('keydown', (e) => e.stopPropagation());
+        i.addEventListener('keyup', (e) => e.stopPropagation());
+    });
+}
+const ssAccount = {
+    goCreate() {
+        const em = document.getElementById('ssEm');
+        if (em) ssAuthEmail = em.value.trim();
+        ssAuthView = 'create'; ssRenderAccount();
+    },
+    goForgot() {
+        const em = document.getElementById('ssEm');
+        if (em) ssAuthEmail = em.value.trim();
+        ssAuthView = 'forgot'; ssRenderAccount();
+    },
+    goLogin() {
+        const em = document.getElementById('ssEm'), nm = document.getElementById('ssNm');
+        if (em) ssAuthEmail = em.value.trim();
+        if (nm) ssAuthName = nm.value.trim();
+        ssAuthView = 'login'; ssRenderAccount();
+    },
+    async google() {
+        if (ssAuthBusy) return; ssAuthBusy = true;
+        try {
+            const fb = await ssGetFB(); if (!fb) return;
+            await fb.authMod.signInWithPopup(fb.auth, ssGoogleProvider(fb));
+            ssSnack('Conectado com o Google.');
+        } catch (e) {
+            const code = (e && e.code) || '';
+            if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request')
+                ssSnack('Login com o Google cancelado.');
+            else if (code === 'auth/network-request-failed')
+                ssSnack('Sem conexão com a internet. Confira a conexão e tente de novo.');
+            else if (code === 'auth/account-exists-with-different-credential')
+                ssSnack('Este e-mail já tem conta com senha. Entre com e-mail e senha.');
+            else ssSnack('Não foi possível conectar com o Google. Tente de novo.');
+        } finally { ssAuthBusy = false; }
+    },
+    async login() {
+        if (ssAuthBusy) return;
+        const em = document.getElementById('ssEm'), pw = document.getElementById('ssPw');
+        const email = em.value.trim().toLowerCase(), pass = pw.value;
+        ssAuthEmail = email;
+        let bad = ssSetAuthErr('ssEm', 'ssErrEmail', ssValidEmail(email) ? '' :
+            'Insira um endereço de e-mail válido, como nome@exemplo.com.');
+        bad = ssSetAuthErr('ssPw', 'ssErrPass', pass ? '' : 'Insira sua senha.') || bad;
+        if (bad) return;
+        ssAuthBusy = true;
+        try {
+            const fb = await ssGetFB(); if (!fb) return;
+            await fb.authMod.signInWithEmailAndPassword(fb.auth, email, pass);
+            ssSnack('Sessão iniciada.');
+        } catch (e) {
+            const r = SS_FB ? await ssLoginError(SS_FB, email, e)
+                : { field: 'ssPw', msg: 'Sem conexão com o serviço de contas. Confira sua internet e tente de novo.' };
+            ssSetAuthErr(r.field, r.field === 'ssEm' ? 'ssErrEmail' : 'ssErrPass', r.msg);
+        } finally { ssAuthBusy = false; }
+    },
+    async createAccount() {
+        if (ssAuthBusy) return;
+        const nm = document.getElementById('ssNm'), em = document.getElementById('ssEm'),
+            pw = document.getElementById('ssPw');
+        const name = nm.value.trim(), email = em.value.trim().toLowerCase(), pass = pw.value;
+        ssAuthName = name; ssAuthEmail = email;
+        let bad = ssSetAuthErr('ssNm', 'ssErrName', name ? '' : 'Insira seu nome.');
+        bad = ssSetAuthErr('ssEm', 'ssErrEmail', ssValidEmail(email) ? '' :
+            'Insira um endereço de e-mail válido, como nome@exemplo.com.') || bad;
+        bad = ssSetAuthErr('ssPw', 'ssErrPass', pass.length >= 6 ? '' :
+            'Crie uma senha com no mínimo 6 caracteres.') || bad;
+        if (bad) return;
+        ssAuthBusy = true;
+        try {
+            const fb = await ssGetFB(); if (!fb) return;
+            const cred = await fb.authMod.createUserWithEmailAndPassword(fb.auth, email, pass);
+            try { await fb.authMod.updateProfile(cred.user, { displayName: name }); } catch (e) {}
+            if (ssUser && ssUser.uid === cred.user.uid) { ssUser.name = name; ssRenderAccount(); }
+            ssSnack('Conta criada. Sessão iniciada.');
+        } catch (e) {
+            const code = (e && e.code) || '';
+            if (code === 'auth/email-already-in-use') {
+                ssAuthView = 'login'; ssRenderAccount();
+                ssSnack('Este e-mail já tem conta. Entre com sua senha ou com o Google.');
+            } else if (code === 'auth/weak-password')
+                ssSetAuthErr('ssPw', 'ssErrPass', 'Senha muito fraca. Crie uma senha com no mínimo 6 caracteres.');
+            else if (code === 'auth/invalid-email')
+                ssSetAuthErr('ssEm', 'ssErrEmail', 'Insira um endereço de e-mail válido, como nome@exemplo.com.');
+            else if (code === 'auth/network-request-failed')
+                ssSetAuthErr('ssPw', 'ssErrPass', 'Sem conexão com a internet. Confira a conexão e tente de novo.');
+            else ssSetAuthErr('ssPw', 'ssErrPass', 'Não foi possível criar a conta agora. Tente de novo.');
+        } finally { ssAuthBusy = false; }
+    },
+    // Recuperação de senha: NUNCA pede a senha atual. Só o e-mail; o
+    // Firebase envia um link seguro para criar a nova senha.
+    async forgot() {
+        if (ssAuthBusy) return;
+        const em = document.getElementById('ssEm'), email = em.value.trim().toLowerCase();
+        ssAuthEmail = email;
+        if (ssSetAuthErr('ssEm', 'ssErrEmail', ssValidEmail(email) ? '' :
+            'Insira um endereço de e-mail válido, como nome@exemplo.com.')) return;
+        ssAuthBusy = true;
+        try {
+            const fb = await ssGetFB(); if (!fb) return;
+            await fb.authMod.sendPasswordResetEmail(fb.auth, email);
+            ssSnack('Se este e-mail tiver conta, enviamos um e-mail de confirmação. Abra ele e toque no link para criar a nova senha.');
+        } catch (e) {
+            const code = (e && e.code) || '';
+            if (code === 'auth/user-not-found' || code === 'auth/invalid-credential')
+                ssSnack('Se este e-mail tiver conta, enviamos um e-mail de confirmação. Abra ele e toque no link para criar a nova senha.');
+            else if (code === 'auth/too-many-requests')
+                ssSnack('Muitas tentativas seguidas. Espere um pouco e tente de novo.');
+            else if (code === 'auth/network-request-failed')
+                ssSnack('Sem conexão com a internet. Confira a conexão e tente de novo.');
+            else ssSnack('Não foi possível enviar o e-mail agora. Tente de novo.');
+        } finally { ssAuthBusy = false; }
+    },
+    async logout() {
+        clearTimeout(ssCloudTimer);
+        ssCloudSave(true);
+        if (SS_FB) { try { await SS_FB.authMod.signOut(SS_FB.auth); } catch (e) {} }
+        ssUser = null; ssAuthView = 'login';
+        ssSnack('Você saiu da conta.');
+        ssRenderAccount();
+    },
+    deleteAccount() {
+        ssDialog('Excluir conta?',
+            '<div class="ss-sub">Sua conta e seu progresso do jogo serão apagados de vez, neste aparelho e na nuvem. Essa ação não pode ser desfeita.</div>',
+            'Excluir conta', () => { setTimeout(ssDeleteAccountFlow, 0); return true; }, true);
+    },
+    pwv(btn) {
+        const i = document.getElementById('ssPw'); if (!i) return;
+        const show = i.type === 'password';
+        i.type = show ? 'text' : 'password';
+        if (btn) btn.setAttribute('aria-pressed', String(show));
+    }
+};
+if (!IS_ADMIN_MODE) {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => { ssRenderAccount(); ssCloudInit().catch(() => {}); });
+    } else {
+        ssRenderAccount();
+        ssCloudInit().catch(() => {});
+    }
+}
 
- function exportarSave() {
-     const { arquivo, nome } = montarArquivoSave();
-     const blob = new Blob([JSON.stringify(arquivo, null, 2)], { type: 'application/json' });
-     const url = URL.createObjectURL(blob);
-     const a = document.createElement('a');
-     a.href = url;
-     a.download = nome;
-     document.body.appendChild(a);
-     a.click();
-     document.body.removeChild(a);
-     setTimeout(() => URL.revokeObjectURL(url), 1000);
- }
-
- function validarArquivoSave(arquivo) {
-     if (!arquivo || typeof arquivo !== 'object') return 'o arquivo não é um save válido.';
-     if (arquivo.game !== 'space-survivor') return 'este arquivo não é um save do Space Survivor.';
-     if (arquivo.formatVersion !== 1) return 'a versão deste save não é compatível com este jogo.';
-     if (arquivo.mode !== 'normal' && arquivo.mode !== 'admin') return 'o modo deste save não foi reconhecido.';
-     if (arquivo.mode !== modoAtual()) {
-         return arquivo.mode === 'admin'
-             ? 'este arquivo é do modo ADMIN e não pode ser importado no modo NORMAL.'
-             : 'este arquivo é do modo NORMAL e não pode ser importado no modo ADMIN.';
-     }
-     if (!arquivo.data || typeof arquivo.data !== 'object') return 'o save não tem dados.';
-     if (arquivo.checksum !== checksumSave(arquivo.mode, arquivo.data)) return 'o arquivo foi alterado ou está corrompido.';
-     const prefixo = arquivo.mode === 'admin' ? 'ss_admin_' : 'ss_';
-     const conhecidas = Object.values(arquivo.mode === 'admin' ? STORAGE_KEYS_ADMIN : STORAGE_KEYS_NORMAL);
-     for (const k of Object.keys(arquivo.data)) {
-         if (k.indexOf(prefixo) !== 0 || !conhecidas.includes(k)) return 'o save tem uma chave desconhecida: ' + k + '.';
-         if (typeof arquivo.data[k] !== 'string') return 'o save tem um valor inválido.';
-     }
-     return null;
- }
-
- function importarSaveArquivo(file) {
-     const reader = new FileReader();
-     reader.onload = function () {
-         try {
-             const arquivo = JSON.parse(reader.result);
-             const erro = validarArquivoSave(arquivo);
-             if (erro) { alert('Arquivo não compatível: ' + erro); return; }
-             Object.keys(arquivo.data).forEach((k) => localStorage.setItem(k, arquivo.data[k]));
-             alert('Save importado! O jogo vai recarregar com os dados importados.');
-             location.reload();
-         } catch (e) {
-             alert('Arquivo não compatível: não consegui ler este arquivo.');
-         }
-     };
-     reader.readAsText(file);
- }
-
- function pedirImportarSave() {
-     const input = document.getElementById('importSaveInput');
-     if (input) input.click();
- }
-
- // Liga o campo de arquivo escondido (um por página) à importação.
- (function ligarImportarSave() {
-     const input = document.getElementById('importSaveInput');
-     if (!input) return;
-     input.addEventListener('change', function () {
-         if (input.files && input.files[0]) importarSaveArquivo(input.files[0]);
-         input.value = '';
-     });
- })();
 
  function loadControls() {
      try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.controls) || 'null');
