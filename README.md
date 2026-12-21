@@ -1,9 +1,15 @@
 # Space Survivor
 
+[![Jogar agora](https://img.shields.io/badge/%E2%96%B6%20JOGAR%20AGORA-no%20navegador-00FF88?style=for-the-badge)](https://viniciuscp147-web.github.io/Space-Survivor/)
+
+![Tela inicial do Space Survivor](docs/tela-inicial.png)
+
 Jogo de **sobrevivência espacial** feito pelo Vinícius: pilote sua nave,
 desvie e destrua asteroides, enfrente naves alienígenas que atiram em você,
 junte moedas e gaste na loja para montar uma nave cada vez mais forte.
 Quanto mais tempo você sobrevive, mais difícil fica.
+
+![Jogando Space Survivor](docs/jogando.png)
 
 ## Baixar
 
