@@ -2425,6 +2425,8 @@ if (typeof module !== 'undefined' && module.exports) {
 const DEFAULT_ABILITY_STATE = {
     // Dash
     invuln: 0,
+    dashTimer: 0,
+    dashAngle: 0,
 
     // Overdrive
     overdriveActive: false,
@@ -4012,9 +4014,14 @@ const ABILITY_DEFS = {
         icon: '⚡',
         color: '#00FFFF',
         effect: (player) => {
-            player.vx = Math.cos(player.angle) * 800;
-            player.vy = Math.sin(player.angle) * 800;
-            player.invuln = Math.max(player.invuln, 0.3);
+            // Deslize de verdade: dura 0.4s na direcao que a nave aponta.
+            // Antes era so um impulso de 800 que o limite de velocidade
+            // da nave cortava no frame seguinte, e o dash quase nao andava.
+            player.dashTimer = 0.4;
+            player.dashAngle = player.angle;
+            player.vx = Math.cos(player.angle) * 1000;
+            player.vy = Math.sin(player.angle) * 1000;
+            player.invuln = Math.max(player.invuln, 0.4);
         }
     },
     time_slow: {
@@ -6121,8 +6128,19 @@ function updatePlayer(dt) {
     player.thrusting = thrust !== 0;
     if (thrust !== 0) { const ang = player.angle; player.vx += Math.cos(ang) * thrust * accel * dt; player.vy += Math.sin(ang) * thrust * accel * dt; }
     } // fim do else (teclado) — o joystick usa o ramo acima
-    player.vx *= Math.pow(friction, dt * 60); player.vy *= Math.pow(friction, dt * 60);
-    const sp = Math.hypot(player.vx, player.vy); if (sp > maxSpeed) { player.vx = (player.vx / sp) * maxSpeed; player.vy = (player.vy / sp) * maxSpeed; }
+    if (player.dashTimer > 0) {
+        // Dash deslizando: velocidade alta desacelerando suave ate a
+        // velocidade normal da nave, sem o corte do limite maximo.
+        player.dashTimer = Math.max(0, player.dashTimer - dt);
+        const dashFrac = player.dashTimer / 0.4;
+        const dashSpeed = maxSpeed + (1000 - maxSpeed) * dashFrac;
+        player.vx = Math.cos(player.dashAngle) * dashSpeed;
+        player.vy = Math.sin(player.dashAngle) * dashSpeed;
+        player.thrusting = true;
+    } else {
+        player.vx *= Math.pow(friction, dt * 60); player.vy *= Math.pow(friction, dt * 60);
+        const sp = Math.hypot(player.vx, player.vy); if (sp > maxSpeed) { player.vx = (player.vx / sp) * maxSpeed; player.vy = (player.vy / sp) * maxSpeed; }
+    }
     player.x = wrap(player.x + player.vx * dt, canvas.width); player.y = wrap(player.y + player.vy * dt, canvas.height);
 
 // Shield regen
