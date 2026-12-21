@@ -1,0 +1,66 @@
+name: Gerar download do Mac (Release)
+
+# Fluxo separado só do Mac, para a fila dele não segurar o Android, o
+# Windows, o Linux e a Web (fluxo principal: release.yml).
+# Para usar: aba Actions -> "Gerar download do Mac (Release)" -> Run
+# workflow, com a MESMA versão da Release principal (ex.: v1.0).
+# Também roda sozinho quando uma tag de versão (ex.: v1.1) é criada.
+
+"on":
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão da release (ex.: v1.0)"
+        required: true
+        default: "v1.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    name: Mac
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Preparar os arquivos do jogo
+        run: |
+          cp desktop.html desktop/index.html
+          cp icon-512.png desktop/icon.png
+
+      - name: Instalar as dependências
+        working-directory: desktop
+        run: npm install
+
+      - name: Gerar o aplicativo do Mac
+        working-directory: desktop
+        run: npm run dist:mac -- --publish never
+
+      - name: Conferir o arquivo gerado (sem .blockmap)
+        run: |
+          ls -la desktop/dist
+          rm -f desktop/dist/*.blockmap
+          test -f desktop/dist/Space-Survivor-Mac.zip
+
+      - name: Publicar na Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao || github.ref_name }}
+        run: |
+          if gh release view "$VERSAO" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$VERSAO" desktop/dist/Space-Survivor-Mac.zip --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$VERSAO" desktop/dist/Space-Survivor-Mac.zip \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Space Survivor $VERSAO" \
+              --notes "Download do Mac do Space Survivor. Os outros aparelhos ficam na mesma Release, gerados pelo fluxo principal. Todos os direitos reservados — Vinícius Carvalho Paiva."
+          fi
