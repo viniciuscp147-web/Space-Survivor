@@ -117,20 +117,23 @@ jobs:
           path: ${{ matrix.arquivos }}
 
   web:
-    name: Web (arquivo HTML)
+    name: Web (celular e computador)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Preparar o arquivo Web
+      - name: Preparar os arquivos Web
         run: |
-          cp desktop.html Space-Survivor.html
-          ls -la Space-Survivor.html
+          cp mobile.html Space-Survivor-Web-Celular.html
+          cp desktop.html Space-Survivor-Web-Computador.html
+          ls -la Space-Survivor-Web-Celular.html Space-Survivor-Web-Computador.html
 
       - uses: actions/upload-artifact@v4
         with:
           name: web
-          path: Space-Survivor.html
+          path: |
+            Space-Survivor-Web-Celular.html
+            Space-Survivor-Web-Computador.html
 
   publicar:
     name: Publicar a Release
@@ -161,7 +164,8 @@ jobs:
           - **Mac** — baixe `Space-Survivor-Mac.dmg` aqui embaixo (gerado pelo fluxo do Mac), abra o arquivo e arraste o aplicativo para a pasta Aplicativos. Na primeira vez, clique com o botão direito no aplicativo e escolha "Abrir".
           - **iPhone e iPad** — abra https://viniciuscp147-web.github.io/Space-Survivor/ no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início". Fica igual a um aplicativo.
           - **Googlebook e Chromebook** — abra https://viniciuscp147-web.github.io/Space-Survivor/ no Chrome e clique no ícone de instalar, na barra de endereço. Fica igual a um aplicativo.
-          - **Web** — baixe `Space-Survivor.html` aqui embaixo e abra o arquivo no navegador. Não precisa instalar nada.
+          - **Web (celular)** — baixe `Space-Survivor-Web-Celular.html` aqui embaixo e abra o arquivo no navegador do celular. Vem com os botões na tela. Não precisa instalar nada.
+          - **Web (computador)** — baixe `Space-Survivor-Web-Computador.html` aqui embaixo e abra o arquivo no navegador do computador. Joga só no teclado. Não precisa instalar nada.
 
           Space Survivor: sobrevivência espacial com asteroides, naves alienígenas, loja de armas, naves e habilidades. Todos os direitos reservados — Vinícius Carvalho Paiva.
           EOF
