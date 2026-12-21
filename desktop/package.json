@@ -8,9 +8,13 @@
       "icon.png"
     ],
     "linux": {
-      "artifactName": "Space-Survivor-Linux.deb",
+      "artifactName": "Space-Survivor-Linux.${ext}",
       "category": "Game",
-      "target": "deb",
+      "target": [
+        "deb",
+        "rpm",
+        "pacman"
+      ],
       "maintainer": "Vinícius Carvalho Paiva <viniciuscp147@gmail.com>",
       "synopsis": "Jogo de sobrevivência espacial"
     },
@@ -29,6 +33,30 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
+    },
+    "rpm": {
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libXScrnSaver",
+        "libXtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libsecret"
+      ]
+    },
+    "pacman": {
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libxss",
+        "libxtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libsecret"
+      ]
     }
   },
   "description": "Space Survivor — sobrevivência espacial",
@@ -41,7 +69,7 @@
   "name": "space-survivor",
   "private": true,
   "scripts": {
-    "dist:linux": "electron-builder --linux deb",
+    "dist:linux": "electron-builder --linux deb rpm pacman",
     "dist:mac": "electron-builder --mac dmg",
     "dist:win": "electron-builder --win nsis",
     "start": "electron ."
