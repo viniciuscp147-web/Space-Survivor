@@ -4798,6 +4798,30 @@ let SS_FB = null, SS_FBApp = null, ssCloudTimer = null;
 let ssAuthReady = false, ssAuthLoadError = '', ssAccountDeleting = false;
 let ssUser = null, ssAuthView = 'login', ssAuthEmail = '', ssAuthName = '', ssAuthBusy = false;
 let ssApplyingCloud = false;
+let ssCloudLoadedUid = ''; // só salva na nuvem depois de ler/mesclar o progresso dela
+
+// Aplicativo instalado (APK, computador e até o HTML baixado) roda em
+// file:// e o Firebase recusa o popup do Google ali
+// (auth/operation-not-supported-in-this-environment: o protocolo precisa
+// ser http/https; e a página helper do Firebase mostra "The requested
+// action is invalid." para origem não autorizada). Nesses ambientes o
+// botão do Google abre a página hospedada da conta (conta.html no GitHub
+// Pages, origem autorizada) no navegador do aparelho/computador: lá a
+// pessoa entra com o Google, cria uma senha para a MESMA conta e volta ao
+// aplicativo para entrar com e-mail e senha. No navegador/PWA (https) o
+// popup continua como antes.
+const SS_CONTA_URL = 'https://viniciuscp147-web.github.io/Space-Survivor/conta.html';
+function ssIsInstalledApp() { return location.protocol === 'file:'; }
+function ssGoogleViaBrowser() {
+    try { window.open(SS_CONTA_URL, '_blank'); } catch (e) { /* o aviso abaixo mostra o endereço */ }
+    ssDialog('Entrar com o Google',
+        '<div class="ss-sub">No aplicativo instalado, o Google abre no navegador deste aparelho:</div>' +
+        '<div class="ss-sub">1. Na página que abriu, toque em <strong>Continuar com o Google</strong> e escolha a sua conta.<br>' +
+        '2. Crie uma <strong>senha</strong> para essa mesma conta.<br>' +
+        '3. Volte aqui e entre com o seu <strong>e-mail e essa senha</strong>.</div>' +
+        '<div class="ss-sub">Se a página não abrir, abra no navegador: ' + SS_CONTA_URL + '</div>',
+        'Entendi', () => true, false);
+}
 
 function ssEsc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -4873,17 +4897,23 @@ function ssApplyProgress(data) {
     return changed;
 }
 function ssCloudSave(now) {
-    if (!SS_FB || !ssUser || ssAccountDeleting || IS_ADMIN_MODE) return;
+    // Antes da leitura inicial da nuvem, um salvamento local (ex.: o jogo
+    // gravando configurações ao abrir) subiria o progresso deste aparelho
+    // por cima do da nuvem e apagaria moedas/recordes guardados lá.
+    if (!SS_FB || !ssUser || ssAccountDeleting || IS_ADMIN_MODE) return Promise.resolve();
+    if (ssCloudLoadedUid !== ssUser.uid) return Promise.resolve();
     clearTimeout(ssCloudTimer);
     const write = () => {
-        if (ssAccountDeleting || !ssUser) return;
-        SS_FB.fsMod.setDoc(
+        if (ssAccountDeleting || !ssUser) return Promise.resolve();
+        return SS_FB.fsMod.setDoc(
             SS_FB.fsMod.doc(SS_FB.db, 'usuarios', ssUser.uid),
             { spaceSurvivor: { data: ssCollectProgress(), upd: Date.now() } },
             { merge: true }
         ).catch(() => { /* sem internet agora: tenta no próximo salvamento */ });
     };
-    if (now) write(); else ssCloudTimer = setTimeout(write, 800);
+    if (now) return write();
+    ssCloudTimer = setTimeout(write, 800);
+    return Promise.resolve();
 }
 // Qualquer salvamento do jogo (comprar, recorde, configurações) agenda a
 // subida para a nuvem quando a pessoa está logada.
@@ -4918,7 +4948,11 @@ async function ssCloudInit() {
         };
         const fsMod = {
             doc: (db, c, id) => db.collection(c).doc(id),
-            getDoc: (ref) => ref.get(),
+            // Leitura direto do servidor: sem isso, numa rede lenta o
+            // Firestore pode responder do cache vazio (documento "não
+            // existe") e o jogo trataria como primeiro login, subindo o
+            // progresso local vazio por cima do guardado na nuvem.
+            getDoc: (ref) => ref.get({ source: 'server' }),
             setDoc: (ref, data, opts) => ref.set(data, opts),
             updateDoc: (ref, data) => ref.update(data),
             deleteField: () => firebase.firestore.FieldValue.delete()
@@ -4937,13 +4971,22 @@ async function ssCloudInit() {
                 ssAuthView = 'login';
                 ssRenderAccount();
                 try {
-                    const snap = await fs.getDoc(fs.doc(SS_FB.db, 'usuarios', u.uid));
+                    // Tenta ler a nuvem algumas vezes antes de liberar os
+                    // salvamentos: subir o progresso local sem ter lido o
+                    // da nuvem poderia apagar o que estava guardado lá.
+                    let snap = null, lastErr = null;
+                    for (let tent = 0; tent < 3 && !snap; tent++) {
+                        try { snap = await fs.getDoc(fs.doc(SS_FB.db, 'usuarios', u.uid)); }
+                        catch (e) { lastErr = e; await new Promise((r) => setTimeout(r, 4000)); }
+                    }
+                    if (!snap) throw lastErr || new Error('sem leitura da nuvem');
                     const cloud = snap.exists && snap.data().spaceSurvivor
                         ? snap.data().spaceSurvivor.data : null;
                     if (cloud && Object.keys(cloud).length) {
                         const merged = ssMergeProgress(ssCollectProgress(), cloud);
                         const changed = ssApplyProgress(merged);
-                        ssCloudSave(true);
+                        ssCloudLoadedUid = u.uid;
+                        await ssCloudSave(true).catch(() => {});
                         // Recarrega uma vez para o jogo reler moedas, itens e
                         // recordes vindos da nuvem (sem apagar o que já tinha).
                         const flag = 'ss_cloud_applied_' + u.uid;
@@ -4954,11 +4997,18 @@ async function ssCloudInit() {
                         }
                     } else {
                         // Nuvem vazia (primeiro login): sobe o progresso do aparelho.
-                        ssCloudSave(true);
+                        ssCloudLoadedUid = u.uid;
+                        await ssCloudSave(true).catch(() => {});
                     }
-                } catch (e) { /* sem internet agora: usa o progresso local */ }
+                } catch (e) {
+                    // Sem internet agora: usa o progresso local e libera os
+                    // próximos salvamentos (a leitura tenta de novo no
+                    // próximo login; nada local é apagado).
+                    ssCloudLoadedUid = u.uid;
+                }
             } else {
                 ssUser = null;
+                ssCloudLoadedUid = '';
             }
             ssRenderAccount();
         });
@@ -5003,7 +5053,9 @@ async function ssLoginError(fb, email, err) {
             if (methods.includes('password'))
                 return { field: 'ssPw', msg: 'Senha errada. Confira a senha e tente de novo.' };
             if (methods.includes('google.com'))
-                return { field: 'ssEm', msg: 'Este e-mail já tem conta pelo Google. Use o botão "Continuar com o Google".' };
+                return { field: 'ssEm', msg: ssIsInstalledApp()
+                ? 'Este e-mail já tem conta pelo Google. Toque em "Continuar com o Google" para criar uma senha e entrar aqui.'
+                : 'Este e-mail já tem conta pelo Google. Use o botão "Continuar com o Google".' };
         } catch (e) { /* inconclusivo: cai na mensagem honesta abaixo */ }
         return { field: 'ssPw', msg: 'E-mail ou senha incorretos. Se ainda não tem conta, toque em Criar uma.' };
     }
@@ -5041,11 +5093,22 @@ function ssReauthDialog(fb, user) {
     const providers = (user.providerData || []).map((p) => p.providerId);
     const hasPassword = providers.includes('password');
     const hasGoogle = providers.includes('google.com');
+    if (ssIsInstalledApp() && !hasPassword) {
+        // Conta só do Google no aplicativo instalado: a confirmação por
+        // popup não funciona em file://. A pessoa cria uma senha na página
+        // da conta e volta para confirmar com ela.
+        return ssDialog('Confirmar sua identidade',
+            '<div class="ss-sub">Sua conta ainda não tem senha e, no aplicativo instalado, a confirmação pelo Google abre no navegador. Toque em <strong>Abrir página da conta</strong>, entre com o Google, crie uma senha e volte aqui para excluir a conta confirmando com essa senha.</div>',
+            'Abrir página da conta',
+            () => { try { window.open(SS_CONTA_URL, '_blank'); } catch (e) {} return true; }, true)
+            .then(() => false);
+    }
+    const googleHere = hasGoogle && !ssIsInstalledApp();
     const body = '<div class="ss-sub">Por segurança, confirme que é você antes de excluir a conta.' +
         (hasPassword ? ' Insira a senha da conta.' : '') +
-        (hasGoogle && hasPassword ? ' Ou confirme com o Google no botão abaixo.' : '') + '</div>' +
+        (googleHere && hasPassword ? ' Ou confirme com o Google no botão abaixo.' : '') + '</div>' +
         (hasPassword ? '<label class="ss-tf"><span>Senha</span><input id="ssRpw" type="password" autocomplete="current-password"></label>' : '') +
-        (hasGoogle && hasPassword ? '<button type="button" class="btn btn-secondary btn-block" id="ssReauthGoogle">Confirmar com o Google</button>' : '');
+        (googleHere && hasPassword ? '<button type="button" class="btn btn-secondary btn-block" id="ssReauthGoogle">Confirmar com o Google</button>' : '');
     const promise = ssDialog('Confirmar sua identidade', body,
         hasPassword ? 'Confirmar' : 'Confirmar com o Google', async () => {
             try {
@@ -5128,6 +5191,9 @@ function ssRenderAccount() {
     if (!box) return;
     const googleBtn = '<button type="button" class="btn btn-secondary btn-block ss-google-btn" onclick="ssAccount.google()">' +
         '<span aria-hidden="true" class="ss-google-g">G</span>Continuar com o Google</button>';
+    const googleNote = ssIsInstalledApp()
+        ? '<div class="ss-sub">No aplicativo instalado, o Google abre no navegador: entre lá, crie uma senha para a sua conta e volte aqui para entrar com e-mail e senha.</div>'
+        : '';
     const divider = '<div class="ss-divider"><hr><span>ou por e-mail</span><hr></div>';
     const emailField = '<label class="ss-tf"><span>E-mail</span>' +
         '<input id="ssEm" type="email" autocomplete="email" placeholder="seu.email@exemplo.com" value="' +
@@ -5158,7 +5224,7 @@ function ssRenderAccount() {
     } else if (ssAuthView === 'create') {
         body = errBanner +
             '<div class="ss-sub">Crie sua conta para guardar seu progresso do jogo.</div>' +
-            googleBtn + divider +
+            googleBtn + googleNote + divider +
             '<label class="ss-tf"><span>Nome</span><input id="ssNm" type="text" autocomplete="name" placeholder="Seu nome" value="' +
             ssEsc(ssAuthName) + '" oninput="ssAuthName=this.value" aria-invalid="false" aria-describedby="ssErrName">' +
             '<small class="ss-ferr" id="ssErrName"></small></label>' +
@@ -5175,7 +5241,7 @@ function ssRenderAccount() {
     } else {
         body = errBanner +
             '<div class="ss-sub">Entre para guardar seu progresso do jogo na sua conta.</div>' +
-            googleBtn + divider +
+            googleBtn + googleNote + divider +
             emailField +
             passField('Senha', 'current-password', 'ssAccount.login()') +
             '<div class="ss-forgot-row"><button type="button" onclick="ssAccount.goForgot()">Esqueci minha senha</button></div>' +
@@ -5207,6 +5273,7 @@ const ssAccount = {
         ssAuthView = 'login'; ssRenderAccount();
     },
     async google() {
+        if (ssIsInstalledApp()) { ssGoogleViaBrowser(); return; }
         if (ssAuthBusy) return; ssAuthBusy = true;
         try {
             const fb = await ssGetFB(); if (!fb) return;
@@ -5220,6 +5287,9 @@ const ssAccount = {
                 ssSnack('Sem conexão com a internet. Confira a conexão e tente de novo.');
             else if (code === 'auth/account-exists-with-different-credential')
                 ssSnack('Este e-mail já tem conta com senha. Entre com e-mail e senha.');
+            else if (code === 'auth/operation-not-supported-in-this-environment' ||
+                     code === 'auth/unauthorized-domain' || code === 'auth/popup-blocked')
+                ssGoogleViaBrowser();
             else ssSnack('Não foi possível conectar com o Google. Tente de novo.');
         } finally { ssAuthBusy = false; }
     },
@@ -5302,7 +5372,8 @@ const ssAccount = {
     },
     async logout() {
         clearTimeout(ssCloudTimer);
-        ssCloudSave(true);
+        // Sobe o progresso e espera confirmar antes de sair da conta.
+        await ssCloudSave(true).catch(() => {});
         if (SS_FB) { try { await SS_FB.authMod.signOut(SS_FB.auth); } catch (e) {} }
         ssUser = null; ssAuthView = 'login';
         ssSnack('Você saiu da conta.');
