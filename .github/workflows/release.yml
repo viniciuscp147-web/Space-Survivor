@@ -64,10 +64,10 @@ jobs:
         include:
           - os: windows-latest
             script: dist:win
-            arquivo: Space-Survivor-Windows.exe
+            arquivo: Space-Survivor-Windows-Setup.exe
           - os: ubuntu-latest
             script: dist:linux
-            arquivo: Space-Survivor-Linux.AppImage
+            arquivo: Space-Survivor-Linux.deb
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -141,9 +141,9 @@ jobs:
           Baixe a versão para o seu aparelho:
 
           - **Android** — baixe `Space-Survivor.apk` aqui embaixo e instale no celular ou tablet Android. Se baixou no computador, passe o arquivo para o celular e toque nele para instalar. O Android pode bloquear a instalação por segurança, porque o APK veio de fora da Play Store: se aparecer o aviso, permita instalar mesmo assim.
-          - **Windows** — baixe `Space-Survivor-Windows.exe` aqui embaixo e dê dois cliques para abrir. Não precisa instalar. Se aparecer a tela azul do SmartScreen, clique em "Mais informações" e depois em "Executar assim mesmo".
-          - **Linux** — baixe `Space-Survivor-Linux.AppImage` aqui embaixo e dê dois cliques para abrir. Se não abrir, clique com o botão direito, Propriedades, e marque "Permitir executar como programa".
-          - **Mac** — baixe `Space-Survivor-Mac.zip` aqui embaixo (gerado pelo fluxo do Mac), descompacte e dê dois cliques no aplicativo. Na primeira vez, clique com o botão direito e escolha "Abrir".
+          - **Windows** — baixe `Space-Survivor-Windows-Setup.exe` aqui embaixo, dê dois cliques e siga a instalação. Se aparecer a tela azul do SmartScreen, clique em "Mais informações" e depois em "Executar assim mesmo".
+          - **Linux** — baixe `Space-Survivor-Linux.deb` aqui embaixo e dê dois cliques para instalar pela loja/gerenciador de pacotes (Ubuntu, Debian e derivados).
+          - **Mac** — baixe `Space-Survivor-Mac.dmg` aqui embaixo (gerado pelo fluxo do Mac), abra o arquivo e arraste o aplicativo para a pasta Aplicativos. Na primeira vez, clique com o botão direito no aplicativo e escolha "Abrir".
           - **iPhone e iPad** — abra https://viniciuscp147-web.github.io/Space-Survivor/ no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início". Fica igual a um aplicativo.
           - **Googlebook e Chromebook** — abra https://viniciuscp147-web.github.io/Space-Survivor/ no Chrome e clique no ícone de instalar, na barra de endereço. Fica igual a um aplicativo.
           - **Web** — baixe `Space-Survivor.html` aqui embaixo e abra o arquivo no navegador. Não precisa instalar nada.

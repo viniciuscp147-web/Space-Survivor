@@ -49,7 +49,7 @@ jobs:
         run: |
           ls -la desktop/dist
           rm -f desktop/dist/*.blockmap
-          test -f desktop/dist/Space-Survivor-Mac.zip
+          test -f desktop/dist/Space-Survivor-Mac.dmg
 
       - name: Publicar na Release
         env:
@@ -57,9 +57,9 @@ jobs:
           VERSAO: ${{ inputs.versao || github.ref_name }}
         run: |
           if gh release view "$VERSAO" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$VERSAO" desktop/dist/Space-Survivor-Mac.zip --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$VERSAO" desktop/dist/Space-Survivor-Mac.dmg --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$VERSAO" desktop/dist/Space-Survivor-Mac.zip \
+            gh release create "$VERSAO" desktop/dist/Space-Survivor-Mac.dmg \
               --repo "$GITHUB_REPOSITORY" \
               --title "Space Survivor $VERSAO" \
               --notes "Download do Mac do Space Survivor. Os outros aparelhos ficam na mesma Release, gerados pelo fluxo principal. Todos os direitos reservados — Vinícius Carvalho Paiva."
