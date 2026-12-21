@@ -5,7 +5,8 @@
     "files": [
       "main.js",
       "index.html",
-      "icon.png"
+      "icon.png",
+      "preload.js"
     ],
     "linux": {
       "artifactName": "Space-Survivor-Linux.${ext}",
