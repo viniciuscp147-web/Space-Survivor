@@ -64,10 +64,14 @@ jobs:
         include:
           - os: windows-latest
             script: dist:win
-            arquivo: Space-Survivor-Windows-Setup.exe
+            arquivos: |
+              desktop/dist/Space-Survivor-Windows-Setup.exe
           - os: ubuntu-latest
             script: dist:linux
-            arquivo: Space-Survivor-Linux.deb
+            arquivos: |
+              desktop/dist/Space-Survivor-Linux.deb
+              desktop/dist/Space-Survivor-Linux.rpm
+              desktop/dist/Space-Survivor-Linux.pacman
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -87,6 +91,10 @@ jobs:
         working-directory: desktop
         run: npm install
 
+      - name: Instalar ferramentas dos pacotes Linux (rpm e pacman)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools
+
       - name: Gerar o aplicativo
         working-directory: desktop
         run: npm run ${{ matrix.script }} -- --publish never
@@ -96,12 +104,12 @@ jobs:
         run: |
           ls -la desktop/dist
           rm -f desktop/dist/*.blockmap
-          test -f "desktop/dist/${{ matrix.arquivo }}"
+          while IFS= read -r a; do [ -n "$a" ] && test -f "$a"; done <<< "${{ matrix.arquivos }}"
 
       - uses: actions/upload-artifact@v4
         with:
           name: computador-${{ matrix.os }}
-          path: desktop/dist/${{ matrix.arquivo }}
+          path: ${{ matrix.arquivos }}
 
   web:
     name: Web (arquivo HTML)
@@ -142,7 +150,9 @@ jobs:
 
           - **Android** — baixe `Space-Survivor.apk` aqui embaixo e instale no celular ou tablet Android. Se baixou no computador, passe o arquivo para o celular e toque nele para instalar. O Android pode bloquear a instalação por segurança, porque o APK veio de fora da Play Store: se aparecer o aviso, permita instalar mesmo assim.
           - **Windows** — baixe `Space-Survivor-Windows-Setup.exe` aqui embaixo, dê dois cliques e siga a instalação. Se aparecer a tela azul do SmartScreen, clique em "Mais informações" e depois em "Executar assim mesmo".
-          - **Linux** — baixe `Space-Survivor-Linux.deb` aqui embaixo e dê dois cliques para instalar pela loja/gerenciador de pacotes (Ubuntu, Debian e derivados).
+          - **Linux (Ubuntu/Debian)** — baixe `Space-Survivor-Linux.deb` aqui embaixo e dê dois cliques para instalar pela loja/gerenciador de pacotes.
+          - **Linux (Fedora)** — baixe `Space-Survivor-Linux.rpm` aqui embaixo e dê dois cliques para instalar pela loja/gerenciador de pacotes.
+          - **Linux (Arch/Manjaro)** — baixe `Space-Survivor-Linux.pacman` aqui embaixo e instale com `sudo pacman -U Space-Survivor-Linux.pacman`.
           - **Mac** — baixe `Space-Survivor-Mac.dmg` aqui embaixo (gerado pelo fluxo do Mac), abra o arquivo e arraste o aplicativo para a pasta Aplicativos. Na primeira vez, clique com o botão direito no aplicativo e escolha "Abrir".
           - **iPhone e iPad** — abra https://viniciuscp147-web.github.io/Space-Survivor/ no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início". Fica igual a um aplicativo.
           - **Googlebook e Chromebook** — abra https://viniciuscp147-web.github.io/Space-Survivor/ no Chrome e clique no ícone de instalar, na barra de endereço. Fica igual a um aplicativo.
