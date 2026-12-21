@@ -1,5 +1,5 @@
 // Service worker do PWA: guarda o jogo no aparelho para abrir sem internet.
-const CACHE = 'space-survivor-v1';
+const CACHE = 'space-survivor-v2';
 const ARQUIVOS = [
   './',
   './index.html',
