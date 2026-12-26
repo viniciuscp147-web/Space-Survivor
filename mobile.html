@@ -1766,7 +1766,61 @@ body.canhoto #botoesAcao {
         .ss-dlg-act { display: flex; gap: 10px; margin-top: 14px; }
         .ss-dlg-act .btn { flex: 1; }
 
-    </style>
+    
+/* ===== Loja que cabe na tela (conserto 25/12/2026) =====
+   A tela inteira nao rola: titulo/moedas em cima, abas numa linha,
+   grade rolando no meio e voltar fixo embaixo. Nada cortado. */
+#shop{overflow:hidden;padding:10px}
+#shop .screen-content{height:100%;max-height:100%;width:100%;max-width:min(1180px,100%);margin:0 auto;gap:6px;padding:0;min-height:0}
+#shop .screen-title{font-size:clamp(20px,4.5vh,34px);margin:0;line-height:1}
+#shop .screen-subtitle{margin:0;font-size:13px}
+#shop .shop-layout{flex:1 1 auto;min-height:0;width:100%;gap:12px}
+#shop .shop-preview{min-height:0;gap:4px}
+#shopPreviewCanvas{width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 150px)}
+#shop .preview-label{min-height:0;font-size:14px;line-height:1.2}
+#shop .shop-content-wrapper{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%}
+#shop-content{display:flex;flex-direction:column;min-height:0;height:100%;width:100%}
+#shop .shop-tabs{flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;margin:0 0 8px;padding:2px;scrollbar-width:none}
+#shop .shop-tabs::-webkit-scrollbar{display:none}
+#shop .shop-tab{flex:1 1 0;min-width:0;padding:8px 4px;font-size:clamp(10px,1.7vw,14px);white-space:nowrap}
+#shop .shop-content-wrapper .shop-content-wrapper{flex:1 1 auto;min-height:0;height:auto}
+#shop .shop-grid{flex:1 1 auto;min-height:0;max-height:none;height:100%;overflow-y:auto;overflow-x:hidden;align-content:start;grid-auto-rows:max-content;padding:4px 6px 10px;scrollbar-width:thin;scrollbar-color:rgba(0,255,136,.55) transparent}
+#shop .shop-grid::-webkit-scrollbar{width:5px}
+#shop .shop-grid::-webkit-scrollbar-thumb{background:rgba(0,255,136,.55);border:none}
+#shop .shop-card{min-width:0;padding:12px;gap:6px}
+#shop .shop-item-name,#shop .shop-item-desc,#shop .shop-stats{overflow-wrap:anywhere;white-space:normal}
+#shop .shop-item-desc{font-size:13px;line-height:1.45}
+#shop .shop-cost .btn{white-space:normal;line-height:1.25;padding:10px 8px}
+#shop .shop-cost .btn.disabled{opacity:1;background:rgba(255,179,64,.14);color:#ffb340;border:1px solid rgba(255,179,64,.55)}
+#shop .btn-block{flex:0 0 auto;margin-top:2px!important;padding:10px 16px}
+@media (orientation:landscape){
+ #shop .shop-layout{flex-direction:row;align-items:stretch}
+ #shop .shop-preview{flex:0 0 clamp(150px,24vw,250px);width:auto;justify-content:center}
+ #shopPreviewCanvas{max-width:100%;max-height:calc(100dvh - 125px)}
+ #shop .shop-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #shop{padding:6px 10px}
+ #shop .screen-title{font-size:20px}
+ #shop .screen-subtitle{font-size:12px}
+ #shop .shop-preview{flex-basis:clamp(140px,22vw,200px)}
+ #shopPreviewCanvas{max-height:calc(100dvh - 105px)}
+ #shop .shop-grid{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px}
+ #shop .shop-card{padding:10px}
+ #shop .shop-item-name{font-size:14px}
+ #shop .shop-item-desc{font-size:12px;line-height:1.35}
+ #shop .shop-tab{padding:6px 3px}
+ #shop .btn-block{padding:7px 14px;font-size:13px}
+}
+@media (orientation:portrait){
+ #shop .shop-layout{flex-direction:column;gap:6px}
+ #shop .shop-preview{flex:0 0 auto;width:100%}
+ #shopPreviewCanvas{max-width:min(190px,52vw);max-height:24dvh}
+ #shop .shop-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ #shop .shop-tab{font-size:10px;padding:8px 1px;letter-spacing:0}
+}
+
+</style>
 </head>
 <body>
     <canvas id="gameCanvas"></canvas>
@@ -3550,7 +3604,7 @@ function getWeaponUpgradeCost(weapon, level) { return IS_ADMIN_MODE ? 0 : (weapo
 function getShipCost(ship) { return IS_ADMIN_MODE ? 0 : ship.cost; }
 function getSkinCost(skin) { return IS_ADMIN_MODE ? 0 : skin.cost; }
 function getTrailCost(trail) { return IS_ADMIN_MODE ? 0 : trail.cost; }
-function getUpgradeCost(upgrade, level) { return IS_ADMIN_MODE ? 0 : (upgrade.upgradeCost ? upgrade.upgradeCost[level] || 0 : 0); }
+function getUpgradeCost(upgrade, level) { return IS_ADMIN_MODE ? 0 : Math.floor(upgrade.baseCost * Math.pow(upgrade.costMult, level || 0)); }
 function getAbilityCost(ability) { return IS_ADMIN_MODE ? 0 : ability.cost; }
 function getAbilityCooldown(ability) { return IS_ADMIN_MODE ? 25 : ability.cooldown; }
 function getAbilityDuration(ability) { return ability.duration; }
@@ -5737,7 +5791,7 @@ function makeAsteroid(tier, x, y, dir) {
     for (const [id, item] of Object.entries(items)) {
         const isOwned = shopTab === 'upgrades' ? (upgrades[id] || 0) > 0 : owned.includes(id);
         const isEquipped = id === currentId;
-        const canAfford = shopTab === 'upgrades' ? coins >= (item.baseCost * Math.pow(item.costMult, upgrades[id] || 0)) : coins >= item.cost;
+        const canAfford = shopTab === 'upgrades' ? coins >= getUpgradeCost(item, upgrades[id] || 0) : coins >= item.cost;
         const maxed = shopTab === 'upgrades' ? (upgrades[id] || 0) >= item.maxLevel : false;
         const level = upgrades[id] || 0;
 
@@ -5779,7 +5833,7 @@ function makeAsteroid(tier, x, y, dir) {
          const item = UPGRADE_DEFS[id]; const level = upgrades[id] || 0;
          if (level >= item.maxLevel) return;
          const cost = getUpgradeCost(item, level);
-         if (!IS_ADMIN_MODE && coins < cost) { playError(); return; }
+         if (!IS_ADMIN_MODE && coins < cost) { playError(); alert('Moedas insuficientes: precisa de ' + cost + ' moedas e você tem ' + coins + '.'); return; }
          if (!IS_ADMIN_MODE) { coins -= cost; }
          upgrades[id] = level + 1; saveNumber(STORAGE_KEYS.coins, coins); localStorage.setItem(getStorageKey('upgrades'), JSON.stringify(upgrades)); applyUpgrades(); playUpgrade(); renderShop(); updateHUD(); return;
      }
@@ -6572,30 +6626,34 @@ function drawPreviewTrail(ctx, trail) {
 }
 
 function drawPreviewUpgrade(ctx, upgrade) {
-    // Draw upgrade icon/description
+    const upgradeKey = Object.keys(UPGRADE_DEFS).find(k => UPGRADE_DEFS[k] === upgrade);
+    const currentLevel = upgrades[upgradeKey] || 0;
     ctx.fillStyle = '#fff';
     ctx.font = 'bold 18px Orbitron';
     ctx.textAlign = 'center';
-    ctx.fillText(upgrade.name, 0, -30);
-
-    ctx.font = '14px Orbitron';
+    ctx.fillText(upgrade.name, 0, -92);
+    ctx.font = '13px Orbitron';
     ctx.fillStyle = '#8ec9b8';
-    ctx.fillText(upgrade.desc, 0, 0);
-
-    // Draw level bar
-    const upgradeKey = Object.keys(UPGRADE_DEFS).find(k => UPGRADE_DEFS[k] === upgrade);
-    const currentLevel = upgrades[upgradeKey] || 0;
+    const words = String(upgrade.desc).split(' ');
+    const lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > 272 && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    lines.slice(0, 6).forEach((l, i) => ctx.fillText(l, 0, -62 + i * 18));
+    const barY = -62 + Math.min(lines.length, 6) * 18 + 12;
+    const totalW = upgrade.maxLevel * 20 - 4;
     for (let i = 0; i < upgrade.maxLevel; i++) {
-        const x = -80 + i * 20;
+        const x = -totalW / 2 + i * 20;
         ctx.fillStyle = i < currentLevel ? '#00ff88' : 'rgba(124, 255, 178, 0.2)';
-        ctx.fillRect(x, 40, 16, 12);
+        ctx.fillRect(x, barY, 16, 12);
         ctx.strokeStyle = '#00ff88';
-        ctx.strokeRect(x, 40, 16, 12);
+        ctx.strokeRect(x, barY, 16, 12);
     }
-
-    ctx.font = '12px Orbitron';
+    ctx.font = 'bold 14px Orbitron';
     ctx.fillStyle = '#ffb340';
-    ctx.fillText('Custo: ' + Math.floor(upgrade.baseCost * Math.pow(upgrade.costMult, currentLevel)) + ' 🪙', 0, 90);
+    ctx.fillText(currentLevel >= upgrade.maxLevel ? 'Nível máximo' : 'Custo: ' + getUpgradeCost(upgrade, currentLevel) + ' 🪙', 0, barY + 42);
+    ctx.font = '12px Orbitron';
+    ctx.fillStyle = '#00D4FF';
+    ctx.fillText('Nível ' + currentLevel + '/' + upgrade.maxLevel, 0, barY + 64);
 }
 
 function drawPreviewAbility(ctx, ability) {
