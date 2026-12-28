@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>SPACE SURVIVOR</title>
+    <meta name="theme-color" content="#060A12">
+    <link rel="manifest" href="manifest.webmanifest">
+    <script>
+      // PWA: só no site (http/https). No arquivo baixado, não faz nada.
+      if (location.protocol.indexOf('http') === 0 && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+    </script>
     <style>
         /* ============================================================
            SPACE SURVIVOR - PROFESSIONAL DESIGN SYSTEM
