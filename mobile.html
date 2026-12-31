@@ -5812,7 +5812,7 @@ function makeAsteroid(tier, x, y, dir) {
         const displayCostStr = IS_ADMIN_MODE ? 'GRÁTIS' : displayCost + ' 🪙';
         const canAffordAdmin = IS_ADMIN_MODE || canAfford;
 
-        card.innerHTML = '\n            <div class="shop-item-name">' + item.name + '</div>\n            <div class="shop-item-desc">' + item.desc + '</div>\n            ' + (shopTab === 'upgrades' ? '<div class="shop-level">Nível ' + level + '/' + item.maxLevel + '</div>' : '') + '\n            ' + (shopTab === 'abilities' ? '<div class="shop-stats">Recarga: ' + displayCooldown + 's | Duração: ' + item.duration + 's | Tecla: ' + item.key + '</div>' : '') + '\n            ' + (shopTab === 'weapons' ? '<div class="shop-stats">Dano: ' + item.damage + ' | Cadência: ' + (displayFireRate*1000).toFixed(0) + 'ms | Vel: ' + item.bulletSpeed + '</div>' : '') + '\n            ' + (shopTab === 'ships' ? '<div class="shop-stats">Vel: ' + item.baseSpeed + ' | Giro: ' + item.baseRotation + ' | Vida: ' + item.baseHealth + ' | Dano: ' + item.baseDamage + 'x</div>' : '') + '\n            <div class="shop-cost">' + (maxed ? 'MÁXIMO' : shopTab === 'upgrades' ? (canAffordAdmin ? '<button class="btn btn-primary buy-btn" data-id="' + id + '">MELHORAR ' + displayCostStr + '</button>' : '<button class="btn disabled">PRECISA ' + displayCostStr + '</button>') : isOwned ? (isEquipped ? 'EQUIPADO' : '<button class="btn btn-secondary equip-btn">EQUIPAR</button>') : (canAffordAdmin ? '<button class="btn btn-primary buy-btn" data-id="' + id + '">COMPRAR ' + displayCostStr + '</button>' : '<button class="btn disabled">PRECISA ' + displayCostStr + '</button>')) + '</div>\n        ';
+        card.innerHTML = '\n            <div class="shop-item-name">' + item.name + '</div>\n            <div class="shop-item-desc">' + item.desc + '</div>\n            ' + (shopTab === 'upgrades' ? '<div class="shop-level">Nível ' + level + '/' + item.maxLevel + '</div>' : '') + '\n            ' + (shopTab === 'abilities' ? '<div class="shop-stats">Recarga: ' + displayCooldown + 's | Duração: ' + item.duration + 's</div>' : '') + '\n            ' + (shopTab === 'weapons' ? '<div class="shop-stats">Dano: ' + item.damage + ' | Cadência: ' + (displayFireRate*1000).toFixed(0) + 'ms | Vel: ' + item.bulletSpeed + '</div>' : '') + '\n            ' + (shopTab === 'ships' ? '<div class="shop-stats">Vel: ' + item.baseSpeed + ' | Giro: ' + item.baseRotation + ' | Vida: ' + item.baseHealth + ' | Dano: ' + item.baseDamage + 'x</div>' : '') + '\n            <div class="shop-cost">' + (maxed ? 'MÁXIMO' : shopTab === 'upgrades' ? (canAffordAdmin ? '<button class="btn btn-primary buy-btn" data-id="' + id + '">MELHORAR ' + displayCostStr + '</button>' : '<button class="btn disabled">PRECISA ' + displayCostStr + '</button>') : isOwned ? (isEquipped ? 'EQUIPADO' : '<button class="btn btn-secondary equip-btn">EQUIPAR</button>') : (canAffordAdmin ? '<button class="btn btn-primary buy-btn" data-id="' + id + '">COMPRAR ' + displayCostStr + '</button>' : '<button class="btn disabled">PRECISA ' + displayCostStr + '</button>')) + '</div>\n        ';
         grid.appendChild(card);
     }
 
@@ -6682,10 +6682,9 @@ function drawPreviewAbility(ctx, ability) {
     ctx.font = '12px Orbitron';
     ctx.fillStyle = '#ffb340';
     ctx.fillText('Recarga: ' + ability.cooldown + 's | Duração: ' + ability.duration + 's', 0, 50);
-    ctx.fillText('Tecla: ' + ability.key, 0, 70);
 
     ctx.fillStyle = '#ffb340';
-    ctx.fillText('Custo: ' + ability.cost + ' 🪙', 0, 90);
+    ctx.fillText('Custo: ' + ability.cost + ' 🪙', 0, 70);
 }
 
 function drawPreview(tab, id) {
